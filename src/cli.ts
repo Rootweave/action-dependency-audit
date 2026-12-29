@@ -4,15 +4,17 @@
 // Exit status: 1 if a bundled dependency has advisories, 2 on errors, else 0.
 import { readdirSync, readFileSync, statSync } from 'node:fs'
 import { homedir } from 'node:os'
-import { join } from 'node:path'
+import { join, relative } from 'node:path'
 import { cachedFetcher } from './cache.js'
 import { auditWorkflows, type Fetcher } from './index.js'
+import { toSarif } from './sarif.js'
 
 async function main (argv: string[]): Promise<number> {
   const json = argv.includes('--json')
-  const args = argv.filter((a) => a !== '--json' && a !== '--no-cache')
+  const sarif = argv.includes('--sarif')
+  const args = argv.filter((a) => a !== '--json' && a !== '--sarif' && a !== '--no-cache')
   if (args.some((a) => a === '-h' || a === '--help')) {
-    console.log('usage: action-dependency-audit [DIR] [--json] [--no-cache]   (DIR: a repository; default: the current directory)')
+    console.log('usage: action-dependency-audit [DIR] [--json | --sarif] [--no-cache]   (DIR: a repository; default: the current directory)')
     return 0
   }
   const dir = join(args[0] ?? '.', '.github', 'workflows')
@@ -27,8 +29,11 @@ async function main (argv: string[]): Promise<number> {
   // Files at commits are cached for good, ref lookups for an hour (XDG_CACHE_HOME or ~/.cache).
   const cacheDir = join(process.env.XDG_CACHE_HOME ?? join(homedir(), '.cache'), 'action-dependency-audit')
   const fetch = argv.includes('--no-cache') ? undefined : cachedFetcher(globalThis.fetch as unknown as Fetcher, cacheDir)
-  const result = await auditWorkflows(files.map((f) => readFileSync(f, 'utf8')), { token, ...(fetch ? { fetch } : {}) })
-  if (json) {
+  const root = args[0] ?? '.'
+  const result = await auditWorkflows(files.map((f) => ({ path: relative(root, f), text: readFileSync(f, 'utf8') })), { token, ...(fetch ? { fetch } : {}) })
+  if (sarif) {
+    console.log(JSON.stringify(toSarif(result), null, 1))
+  } else if (json) {
     console.log(JSON.stringify(result, null, 1))
   } else {
     for (const w of result.warnings) console.error(`warning: ${w}`)

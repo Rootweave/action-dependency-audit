@@ -21,13 +21,21 @@ export function parseUses (uses: string): ActionRef | null {
  * the package free of a YAML dependency. Comments (`# v4.1.1` after a SHA) are dropped.
  */
 export function usesIn (text: string): string[] {
-  const out: string[] = []
-  for (const line of text.split(/\r?\n/)) {
+  return usesWithLines(text).map((u) => u.uses)
+}
+
+/** usesIn() with each value's line number (1-based). */
+export function usesWithLines (text: string): Array<{ uses: string, line: number }> {
+  const out: Array<{ uses: string, line: number }> = []
+  text.split(/\r?\n/).forEach((line, i) => {
     const m = /^\s*(?:-\s+)?uses:\s*(?:"([^"]*)"|'([^']*)'|([^\s#]+))/.exec(line)
-    if (m !== null) out.push((m[1] ?? m[2] ?? m[3] ?? '').trim())
-  }
+    if (m !== null) out.push({ uses: (m[1] ?? m[2] ?? m[3] ?? '').trim(), line: i + 1 })
+  })
   return out
 }
+
+/** Where a top-level `uses:` is written (a workflow file and line), for SARIF. */
+export interface Origin { file: string, line: number }
 
 /** How an action runs (action.yml `runs.using`): node (node16/20/24), composite, docker, or unknown. */
 export function actionKind (actionYml: string): 'node' | 'composite' | 'docker' | 'unknown' {
@@ -59,6 +67,8 @@ export function lockedProductionDependencies (lockText: string): Array<{ name: s
 export type Fetcher = (url: string, init?: { method?: string, body?: string, headers?: Record<string, string> }) => Promise<{ status: number, text: () => Promise<string> }>
 
 export interface Finding {
+  /** The workflow line whose `uses:` brings the dependency in (directly, or through `via`). */
+  origin: Origin | null
   /** The chain of actions that brings the dependency in (a composite action's steps add to it). */
   via: string[]
   action: string
@@ -73,15 +83,18 @@ export interface ActionResult { action: string, commit: string | null, kind: str
 export interface AuditResult { actions: ActionResult[], findings: Finding[], warnings: string[] }
 
 /** Audits the actions that the given workflow texts use. `token`: a GitHub token for the API (rate limits). */
-export async function auditWorkflows (workflows: string[], options: { fetch?: Fetcher, token?: string, maxDepth?: number } = {}): Promise<AuditResult> {
+export async function auditWorkflows (workflows: Array<string | { path: string, text: string }>, options: { fetch?: Fetcher, token?: string, maxDepth?: number } = {}): Promise<AuditResult> {
   const fetcher: Fetcher = options.fetch ?? (globalThis.fetch as unknown as Fetcher)
   const headers: Record<string, string> = { 'user-agent': 'action-dependency-audit', accept: 'application/vnd.github+json', ...(options.token ? { authorization: `Bearer ${options.token}` } : {}) }
   const result: AuditResult = { actions: [], findings: [], warnings: [] }
   const seen = new Set<string>()
-  const pending: Array<{ uses: string, via: string[] }> = workflows.flatMap((w) => usesIn(w).map((uses) => ({ uses, via: [] })))
-  const deps: Array<{ via: string[], action: string, commit: string, name: string, version: string }> = []
+  const pending: Array<{ uses: string, via: string[], origin: Origin | null }> = workflows.flatMap((w) => {
+    const { path, text } = typeof w === 'string' ? { path: null, text: w } : w
+    return usesWithLines(text).map(({ uses, line }) => ({ uses, via: [], origin: path === null ? null : { file: path, line } }))
+  })
+  const deps: Array<{ via: string[], origin: Origin | null, action: string, commit: string, name: string, version: string }> = []
   while (pending.length > 0) {
-    const { uses, via } = pending.shift() as { uses: string, via: string[] }
+    const { uses, via, origin } = pending.shift() as { uses: string, via: string[], origin: Origin | null }
     const ref = parseUses(uses)
     if (ref === null || seen.has(uses)) continue
     seen.add(uses)
@@ -94,7 +107,7 @@ export async function auditWorkflows (workflows: string[], options: { fetch?: Fe
     const raw = (p: string): string => `https://raw.githubusercontent.com/${ref.owner}/${ref.repo}/${commit}/${p}`
     if (/^\.github\/workflows\/[^/]+\.ya?ml$/.test(ref.path)) {
       const wf = await fetcher(raw(ref.path))
-      if (wf.status === 200 && via.length < (options.maxDepth ?? 5)) pending.push(...usesIn(await wf.text()).map((u) => ({ uses: u, via: [...via, label] })))
+      if (wf.status === 200 && via.length < (options.maxDepth ?? 5)) pending.push(...usesIn(await wf.text()).map((u) => ({ uses: u, via: [...via, label], origin })))
       result.actions.push({ action: label, commit, kind: 'reusable workflow', lockfile: null, dependencies: 0 })
       continue
     }
@@ -105,7 +118,7 @@ export async function auditWorkflows (workflows: string[], options: { fetch?: Fe
     const ymlText = await yml.text()
     const kind = actionKind(ymlText)
     if (kind === 'composite') {
-      if (via.length < (options.maxDepth ?? 5)) pending.push(...usesIn(ymlText).map((u) => ({ uses: u, via: [...via, label] })))
+      if (via.length < (options.maxDepth ?? 5)) pending.push(...usesIn(ymlText).map((u) => ({ uses: u, via: [...via, label], origin })))
       result.actions.push({ action: label, commit, kind, lockfile: null, dependencies: 0 })
       continue
     }
@@ -131,7 +144,7 @@ export async function auditWorkflows (workflows: string[], options: { fetch?: Fe
       continue
     }
     result.actions.push({ action: label, commit, kind, lockfile, dependencies: locked.length })
-    for (const d of locked) deps.push({ via, action: label, commit, name: d.name, version: d.version })
+    for (const d of locked) deps.push({ via, origin, action: label, commit, name: d.name, version: d.version })
   }
   // OSV, 500 queries per request.
   for (let i = 0; i < deps.length; i += 500) {
@@ -141,7 +154,7 @@ export async function auditWorkflows (workflows: string[], options: { fetch?: Fe
     const results = (JSON.parse(await res.text()) as { results?: Array<{ vulns?: Array<{ id: string }> }> }).results ?? []
     results.forEach((r, j) => {
       const d = chunk[j]
-      if (d !== undefined && (r.vulns ?? []).length > 0) result.findings.push({ via: d.via, action: d.action, commit: d.commit, package: d.name, version: d.version, advisories: (r.vulns ?? []).map((v) => v.id) })
+      if (d !== undefined && (r.vulns ?? []).length > 0) result.findings.push({ origin: d.origin, via: d.via, action: d.action, commit: d.commit, package: d.name, version: d.version, advisories: (r.vulns ?? []).map((v) => v.id) })
     })
   }
   return result

@@ -41,3 +41,22 @@ test('auditWorkflows with a composite action', async () => {
   assert.deepEqual(r.actions.map((a) => [a.action, a.kind]), [['org/comp@v1', 'composite'], ['org/docker-thing@v2', 'docker'], ['actions/checkout@v7', 'node']])
   assert.match(r.warnings[0], /missing\/action@v1: ref not resolved/)
 })
+
+test('origins and SARIF', async () => {
+  const { toSarif } = await import('../dist/sarif.js')
+  const files = {
+    [`https://api.github.com/repos/actions/checkout/commits/v7`]: JSON.stringify({ sha: SHA }),
+    [`https://raw.githubusercontent.com/actions/checkout/${SHA}/action.yml`]: "runs:\n  using: 'node24'\n",
+    [`https://raw.githubusercontent.com/actions/checkout/${SHA}/package-lock.json`]: JSON.stringify({ packages: { 'node_modules/undici': { version: '6.27.0' } } })
+  }
+  const fetch = async (url, init) => url.endsWith('querybatch')
+    ? { status: 200, text: async () => JSON.stringify({ results: [{ vulns: [{ id: 'GHSA-u' }] }] }) }
+    : (url in files ? { status: 200, text: async () => files[url] } : { status: 404, text: async () => '' })
+  const r = await auditWorkflows([{ path: '.github/workflows/ci.yml', text: 'jobs:\n  a:\n    steps:\n      - uses: actions/checkout@v7\n' }], { fetch })
+  assert.deepEqual(r.findings[0].origin, { file: '.github/workflows/ci.yml', line: 4 })
+  const sarif = toSarif(r)
+  const res = sarif.runs[0].results[0]
+  assert.equal(res.ruleId, 'bundled-dependency-advisory')
+  assert.deepEqual(res.locations[0].physicalLocation, { artifactLocation: { uri: '.github/workflows/ci.yml' }, region: { startLine: 4 } })
+  assert.match(res.message.text, /actions\/checkout@v7 bundles undici@6\.27\.0: GHSA-u/)
+})
