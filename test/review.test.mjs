@@ -78,3 +78,45 @@ test('uses: in flow style and with quoted keys', async () => {
   assert.deepEqual(usesIn('steps:\n  - { name: a, uses: actions/checkout@v7, with: { fetch-depth: 0 } }\n  - "uses": actions/setup-node@v7\n  - run: echo uses-not-a-key\n'),
     ['actions/checkout@v7', 'actions/setup-node@v7'])
 })
+
+test('review 2: transient errors, origins through composites, workspace packages, depth cap', async () => {
+  // A 503 on the lockfile: incomplete, not "no lockfile".
+  const SHA3 = 'c'.repeat(40)
+  const base = {
+    'https://api.github.com/repos/o/js/commits/v1': JSON.stringify({ sha: SHA3 }),
+    [`https://raw.githubusercontent.com/o/js/${SHA3}/action.yml`]: "runs:\n  using: 'node24'\n"
+  }
+  const r1 = await auditWorkflows(['- uses: o/js@v1\n'], { fetch: async (url) => url in base ? { status: 200, text: async () => base[url] } : { status: url.endsWith('package-lock.json') ? 503 : 404, text: async () => '' } })
+  assert.equal(r1.incomplete, true)
+  assert.match(r1.warnings.join(' '), /package-lock\.json not read \(HTTP 503\)/)
+  // A composite used in two workflows: the inner action's findings carry both origins.
+  const files = {
+    ...base,
+    [`https://raw.githubusercontent.com/o/js/${SHA3}/package-lock.json`]: JSON.stringify({ packages: { '': { dependencies: { undici: '*' } }, 'node_modules/undici': { version: '6.0.0' } } }),
+    'https://api.github.com/repos/o/comp/commits/v1': JSON.stringify({ sha: SHA3 }),
+    [`https://raw.githubusercontent.com/o/comp/${SHA3}/action.yml`]: 'runs:\n  using: composite\n  steps:\n    - uses: o/js@v1\n'
+  }
+  const fetch = async (url, init) => url.endsWith('querybatch')
+    ? { status: 200, text: async () => JSON.stringify({ results: JSON.parse(init.body).queries.map(() => ({ vulns: [{ id: 'GHSA-x' }] })) }) }
+    : (url in files ? { status: 200, text: async () => files[url] } : { status: 404, text: async () => '' })
+  const r2 = await auditWorkflows([{ path: 'a.yml', text: '- uses: o/comp@v1\n' }, { path: 'b.yml', text: '- uses: o/comp@v1\n' }], { fetch })
+  assert.deepEqual(r2.findings[0].origins, [{ file: 'a.yml', line: 1 }, { file: 'b.yml', line: 1 }])
+  // Depth cap: reported, incomplete.
+  const r3 = await auditWorkflows(['- uses: o/comp@v1\n'], { fetch, maxDepth: 0 })
+  assert.equal(r3.incomplete, true)
+})
+
+test('npm closure: workspace packages are not npm packages; an empty workspace is empty', () => {
+  const lock = JSON.stringify({
+    packages: {
+      '': { dependencies: { common: '*' } },
+      'node_modules/common': { link: true, resolved: 'packages/common' },
+      'packages/common': { version: '1.0.0', dependencies: { left: '^1' } },
+      'node_modules/left': { version: '1.3.0' },
+      'packages/empty': {},
+      'node_modules/other': { version: '5.0.0' }
+    }
+  })
+  assert.deepEqual(lockedProductionDependencies(lock), [{ name: 'left', version: '1.3.0' }])
+  assert.deepEqual(lockedProductionDependencies(lock, 'packages/empty'), [])
+})
