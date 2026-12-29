@@ -13,7 +13,9 @@ export interface ActionRef { owner: string, repo: string, path: string, ref: str
 export function parseUses (uses: string): ActionRef | null {
   const m = /^([A-Za-z0-9-]+)\/([A-Za-z0-9._-]+)((?:\/[^@\s]+)?)@([^\s@]+)$/.exec(uses.trim())
   if (m === null) return null
-  return { owner: m[1] as string, repo: m[2] as string, path: (m[3] as string).replace(/^\//, ''), ref: m[4] as string }
+  const path = (m[3] as string).replace(/^\//, '')
+  if (path.split('/').some((x) => x === '..' || x === '.')) return null
+  return { owner: m[1] as string, repo: m[2] as string, path, ref: m[4] as string }
 }
 
 /**
@@ -48,19 +50,45 @@ export function actionKind (actionYml: string): 'node' | 'composite' | 'docker' 
   return 'unknown'
 }
 
-/** The production dependencies (name, version) in a package-lock.json (lockfileVersion 2 and 3), or null. */
+/**
+ * The production dependencies (name, version) in a package-lock.json or npm-shrinkwrap.json: lockfileVersion 2 and 3
+ * ("packages"; aliases by their `name`; `devOptional` kept, since a production install keeps optional packages), and
+ * lockfileVersion 1 (the nested "dependencies" tree, without `dev: true` entries). Null if not a lockfile.
+ */
 export function lockedProductionDependencies (lockText: string): Array<{ name: string, version: string }> | null {
   let lock: unknown
   try { lock = JSON.parse(lockText) } catch { return null }
-  const packages = (lock as { packages?: unknown })?.packages
-  if (typeof packages !== 'object' || packages === null) return null
+  if (typeof lock !== 'object' || lock === null) return null
   const out = new Map<string, { name: string, version: string }>()
-  for (const [key, value] of Object.entries(packages as Record<string, unknown>)) {
-    if (!key.includes('node_modules/') || typeof value !== 'object' || value === null) continue
-    const v = value as { version?: unknown, dev?: unknown, devOptional?: unknown, link?: unknown }
-    if (v.dev === true || v.devOptional === true || v.link === true || typeof v.version !== 'string') continue
-    const name = key.slice(key.lastIndexOf('node_modules/') + 'node_modules/'.length)
-    out.set(`${name}@${v.version}`, { name, version: v.version })
+  const add = (name: string, version: string): void => { if (/^\d/.test(version)) out.set(`${name}@${version}`, { name, version }) }
+  const packages = (lock as { packages?: unknown }).packages
+  if (typeof packages === 'object' && packages !== null) {
+    for (const [key, value] of Object.entries(packages as Record<string, unknown>)) {
+      if (!key.includes('node_modules/') || typeof value !== 'object' || value === null) continue
+      const v = value as { version?: unknown, name?: unknown, dev?: unknown, link?: unknown }
+      if (v.dev === true || v.link === true || typeof v.version !== 'string') continue
+      const name = typeof v.name === 'string' ? v.name : key.slice(key.lastIndexOf('node_modules/') + 'node_modules/'.length)
+      add(name, v.version)
+    }
+  } else {
+    const deps = (lock as { dependencies?: unknown }).dependencies
+    if (typeof deps !== 'object' || deps === null) return null
+    const walk = (tree: Record<string, unknown>, depth: number): void => {
+      if (depth > 50) return
+      for (const [name, value] of Object.entries(tree)) {
+        if (typeof value !== 'object' || value === null) continue
+        const v = value as { version?: unknown, dev?: unknown, dependencies?: unknown }
+        if (v.dev === true) continue
+        // Aliases: "version": "npm:lodash@4.17.21".
+        if (typeof v.version === 'string') {
+          const alias = /^npm:((?:@[^@/]+\/)?[^@]+)@(.+)$/.exec(v.version)
+          if (alias !== null) add(alias[1] as string, alias[2] as string)
+          else add(name, v.version)
+        }
+        if (typeof v.dependencies === 'object' && v.dependencies !== null) walk(v.dependencies as Record<string, unknown>, depth + 1)
+      }
+    }
+    walk(deps as Record<string, unknown>, 0)
   }
   return [...out.values()].sort((a, b) => (a.name < b.name ? -1 : a.name > b.name ? 1 : a.version < b.version ? -1 : 1))
 }
@@ -68,8 +96,8 @@ export function lockedProductionDependencies (lockText: string): Array<{ name: s
 export type Fetcher = (url: string, init?: { method?: string, body?: string, headers?: Record<string, string> }) => Promise<{ status: number, text: () => Promise<string> }>
 
 export interface Finding {
-  /** The workflow line whose `uses:` brings the dependency in (directly, or through `via`). */
-  origin: Origin | null
+  /** The workflow lines whose `uses:` bring the dependency in (directly, or through `via`). */
+  origins: Origin[]
   /** The chain of actions that brings the dependency in (a composite action's steps add to it). */
   via: string[]
   action: string
@@ -83,36 +111,51 @@ export interface Finding {
 
 export interface ActionResult { action: string, commit: string | null, kind: string, lockfile: string | null, dependencies: number, note?: string }
 
-export interface AuditResult { actions: ActionResult[], findings: Finding[], warnings: string[] }
+export interface AuditResult {
+  actions: ActionResult[]
+  findings: Finding[]
+  warnings: string[]
+  /** Something could not be checked (a ref, a lockfile, OSV): the result is incomplete. */
+  incomplete: boolean
+}
 
 /** Audits the actions that the given workflow texts use. `token`: a GitHub token for the API (rate limits). */
 export async function auditWorkflows (workflows: Array<string | { path: string, text: string }>, options: { fetch?: Fetcher, token?: string, maxDepth?: number, confirm?: BytesFetcher } = {}): Promise<AuditResult> {
   const fetcher: Fetcher = options.fetch ?? (globalThis.fetch as unknown as Fetcher)
   const headers: Record<string, string> = { 'user-agent': 'action-dependency-audit', accept: 'application/vnd.github+json', ...(options.token ? { authorization: `Bearer ${options.token}` } : {}) }
-  const result: AuditResult = { actions: [], findings: [], warnings: [] }
-  const seen = new Set<string>()
+  const result: AuditResult = { actions: [], findings: [], warnings: [], incomplete: false }
+  const fail = (message: string): void => { result.warnings.push(message); result.incomplete = true }
+  // Each action once; every workflow line that uses it is an origin of its findings.
+  const seen = new Map<string, Origin[]>()
+  const maxActions = 1000
   const pending: Array<{ uses: string, via: string[], origin: Origin | null }> = workflows.flatMap((w) => {
     const { path, text } = typeof w === 'string' ? { path: null, text: w } : w
     return usesWithLines(text).map(({ uses, line }) => ({ uses, via: [], origin: path === null ? null : { file: path, line } }))
   })
-  const deps: Array<{ via: string[], origin: Origin | null, action: string, commit: string, name: string, version: string }> = []
+  const deps: Array<{ via: string[], origins: Origin[], action: string, commit: string, name: string, version: string }> = []
   // The bundle files of each node action (for confirm): action -> [raw URL of each main/pre/post file].
   const bundles = new Map<string, string[]>()
   while (pending.length > 0) {
     const { uses, via, origin } = pending.shift() as { uses: string, via: string[], origin: Origin | null }
+    if (/\$\{\{/.test(uses)) { result.warnings.push(`${uses}: an expression, not checked`); continue }
     const ref = parseUses(uses)
-    if (ref === null || seen.has(uses)) continue
-    seen.add(uses)
+    if (ref === null) continue
+    const known = seen.get(uses)
+    if (known !== undefined) { if (origin !== null && !known.some((o) => o.file === origin.file && o.line === origin.line)) known.push(origin); continue }
+    if (seen.size >= maxActions) { fail(`more than ${maxActions} actions: the rest not checked`); break }
+    const origins: Origin[] = origin === null ? [] : [origin]
+    seen.set(uses, origins)
     const label = `${ref.owner}/${ref.repo}${ref.path ? `/${ref.path}` : ''}@${ref.ref}`
     // Reusable workflows (path under .github/workflows/): their own `uses:` are followed.
     const commitRes = await fetcher(`https://api.github.com/repos/${ref.owner}/${ref.repo}/commits/${encodeURIComponent(ref.ref)}`, { headers })
-    if (commitRes.status !== 200) { result.warnings.push(`${label}: ref not resolved (HTTP ${commitRes.status})`); continue }
-    const commit = String((JSON.parse(await commitRes.text()) as { sha?: unknown }).sha ?? '')
-    if (!/^[0-9a-f]{40}$/.test(commit)) { result.warnings.push(`${label}: no commit`); continue }
+    if (commitRes.status !== 200) { fail(`${label}: ref not resolved (HTTP ${commitRes.status})`); continue }
+    let commit = ''
+    try { commit = String((JSON.parse(await commitRes.text()) as { sha?: unknown }).sha ?? '') } catch {}
+    if (!/^[0-9a-f]{40}$/.test(commit)) { fail(`${label}: no commit in GitHub's answer`); continue }
     const raw = (p: string): string => `https://raw.githubusercontent.com/${ref.owner}/${ref.repo}/${commit}/${p}`
     if (/^\.github\/workflows\/[^/]+\.ya?ml$/.test(ref.path)) {
       const wf = await fetcher(raw(ref.path))
-      if (wf.status === 200 && via.length < (options.maxDepth ?? 5)) pending.push(...usesIn(await wf.text()).map((u) => ({ uses: u, via: [...via, label], origin })))
+      if (wf.status === 200 && via.length < (options.maxDepth ?? 5)) pending.push(...usesIn(await wf.text()).map((u) => ({ uses: u, via: [...via, label], origin: origins[0] ?? null })))
       result.actions.push({ action: label, commit, kind: 'reusable workflow', lockfile: null, dependencies: 0 })
       continue
     }
@@ -123,7 +166,7 @@ export async function auditWorkflows (workflows: Array<string | { path: string, 
     const ymlText = await yml.text()
     const kind = actionKind(ymlText)
     if (kind === 'composite') {
-      if (via.length < (options.maxDepth ?? 5)) pending.push(...usesIn(ymlText).map((u) => ({ uses: u, via: [...via, label], origin })))
+      if (via.length < (options.maxDepth ?? 5)) pending.push(...usesIn(ymlText).map((u) => ({ uses: u, via: [...via, label], origin: origins[0] ?? null })))
       result.actions.push({ action: label, commit, kind, lockfile: null, dependencies: 0 })
       continue
     }
@@ -145,23 +188,37 @@ export async function auditWorkflows (workflows: Array<string | { path: string, 
       }
     }
     if (locked === null) {
+      if (lockfile !== null) result.incomplete = true
       result.actions.push({ action: label, commit, kind, lockfile, dependencies: 0, note: lockfile === null ? 'no lockfile (package-lock.json, pnpm-lock.yaml, yarn.lock)' : `${lockfile} not readable` })
       continue
     }
     result.actions.push({ action: label, commit, kind, lockfile, dependencies: locked.length })
     bundles.set(label, [...ymlText.matchAll(/^\s*(?:main|pre|post):\s*['"]?([^'"\s#]+)/gm)].map((m) => raw(`${dir}${(m[1] as string).replace(/^\.\//, '')}`)))
-    for (const d of locked) deps.push({ via, origin, action: label, commit, name: d.name, version: d.version })
+    for (const d of locked) deps.push({ via, origins, action: label, commit, name: d.name, version: d.version })
   }
-  // OSV, 500 queries per request.
+  // OSV, 500 queries per request; a query whose vulnerabilities are paginated (next_page_token) is asked again.
+  const osv = async (queries: unknown[]): Promise<Array<{ vulns?: Array<{ id: string }>, next_page_token?: string }> | null> => {
+    const res = await fetcher('https://api.osv.dev/v1/querybatch', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ queries }) })
+    if (res.status !== 200) { fail(`OSV: HTTP ${res.status}`); return null }
+    try { return (JSON.parse(await res.text()) as { results?: Array<{ vulns?: Array<{ id: string }>, next_page_token?: string }> }).results ?? [] } catch { fail('OSV: not JSON'); return null }
+  }
   for (let i = 0; i < deps.length; i += 500) {
     const chunk = deps.slice(i, i + 500)
-    const res = await fetcher('https://api.osv.dev/v1/querybatch', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ queries: chunk.map((d) => ({ package: { name: d.name, ecosystem: 'npm' }, version: d.version })) }) })
-    if (res.status !== 200) { result.warnings.push(`OSV: HTTP ${res.status}`); continue }
-    const results = (JSON.parse(await res.text()) as { results?: Array<{ vulns?: Array<{ id: string }> }> }).results ?? []
-    results.forEach((r, j) => {
-      const d = chunk[j]
-      if (d !== undefined && (r.vulns ?? []).length > 0) result.findings.push({ origin: d.origin, via: d.via, action: d.action, commit: d.commit, package: d.name, version: d.version, advisories: (r.vulns ?? []).map((v) => v.id) })
-    })
+    const queries = chunk.map((d) => ({ package: { name: d.name, ecosystem: 'npm' }, version: d.version }))
+    const results = await osv(queries)
+    if (results === null) continue
+    for (let j = 0; j < chunk.length; j++) {
+      const d = chunk[j] as (typeof chunk)[number]
+      const ids = new Set((results[j]?.vulns ?? []).map((v) => v.id))
+      let token = results[j]?.next_page_token
+      for (let page = 0; token && page < 20; page++) {
+        const more = await osv([{ ...queries[j], page_token: token }])
+        if (more === null) break
+        for (const v of more[0]?.vulns ?? []) ids.add(v.id)
+        token = more[0]?.next_page_token
+      }
+      if (ids.size > 0) result.findings.push({ origins: d.origins, via: d.via, action: d.action, commit: d.commit, package: d.name, version: d.version, advisories: [...ids].sort() })
+    }
   }
   if (options.confirm !== undefined) await confirmFindings(result, bundles, fetcher, options.confirm)
   return result

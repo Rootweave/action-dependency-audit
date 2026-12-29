@@ -1,7 +1,8 @@
 // Is a package really in an action's bundle? The action's committed bundle (action.yml's main/pre/post files) is
 // searched for the package's distinctive string literals (24 to 120 characters with a space in them, from the .js files
-// of its npm tarball at the locked version). Present: at least two found (all, if it has fewer). No literals (type-only
-// packages): unknown.
+// of its npm tarball at the locked version). Present: at least two found (all, if it has fewer) and at least a tenth of
+// them. No literals (type-only packages): unknown. Limits: only action.yml's main/pre/post files are searched (not
+// split chunks), and presence says nothing about which version of the package the bundle holds.
 import { createHash } from 'node:crypto'
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
@@ -44,8 +45,9 @@ export function literals (files: Map<string, Uint8Array>): Set<string> {
 /** True: the bundle contains the package; false: not found; null: the package has no literals to look for. */
 export function inBundle (bundle: string, lits: Set<string>): boolean | null {
   if (lits.size === 0) return null
+  const need = Math.max(Math.min(2, lits.size), Math.ceil(lits.size / 10))
   let hits = 0
-  for (const l of lits) if (bundle.includes(l) && ++hits >= Math.min(2, lits.size)) return true
+  for (const l of lits) if (bundle.includes(l) && ++hits >= need) return true
   return false
 }
 

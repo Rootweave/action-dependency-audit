@@ -53,7 +53,7 @@ test('origins and SARIF', async () => {
     ? { status: 200, text: async () => JSON.stringify({ results: [{ vulns: [{ id: 'GHSA-u' }] }] }) }
     : (url in files ? { status: 200, text: async () => files[url] } : { status: 404, text: async () => '' })
   const r = await auditWorkflows([{ path: '.github/workflows/ci.yml', text: 'jobs:\n  a:\n    steps:\n      - uses: actions/checkout@v7\n' }], { fetch })
-  assert.deepEqual(r.findings[0].origin, { file: '.github/workflows/ci.yml', line: 4 })
+  assert.deepEqual(r.findings[0].origins, [{ file: '.github/workflows/ci.yml', line: 4 }])
   const sarif = toSarif(r)
   const res = sarif.runs[0].results[0]
   assert.equal(res.ruleId, 'bundled-dependency-advisory')

@@ -23,7 +23,8 @@ export function pnpmProductionDependencies (text: string, importer = '.'): Array
       if (/^\S/.test(line)) { flush(); section = line.replace(/:.*/, ''); continue }
       if (section !== 'packages') continue
       const key = /^ {2}'?\/((?:@[^/]+\/)?[^/@]+)[@/]([^:(/']+)[^:]*'?:\s*$/.exec(line)
-      if (key !== null) { flush(); current = { name: key[1] as string, version: key[2] as string }; continue }
+      // v5 writes peers after "_" (/react-dom/18.0.0_react@18.0.0).
+      if (key !== null) { flush(); current = { name: key[1] as string, version: (key[2] as string).replace(/_.*$/, '') }; continue }
       if (/^ {4}dev:\s*true/.test(line)) dev = true
     }
     flush()
@@ -67,10 +68,13 @@ export function pnpmProductionDependencies (text: string, importer = '.'): Array
   while (stack.length > 0) {
     const [name, version] = stack.pop() as [string, string]
     if (version.startsWith('link:') || version.startsWith('file:')) continue
-    const key = `${name}@${version}`
+    // An alias: "foo: lodash@4.17.15" is lodash 4.17.15 (its snapshot is keyed by the real name).
+    const alias = /^((?:@[^@/]+\/)?[^@]+)@(\d.*)$/.exec(version)
+    const [realName, realVersion] = alias !== null ? [alias[1] as string, alias[2] as string] : [name, version]
+    const key = `${realName}@${realVersion}`
     if (seen.has(key)) continue
     seen.add(key)
-    add(name, plain(version))
+    add(realName, plain(realVersion))
     stack.push(...(graph.get(key) ?? []))
   }
   return [...out.values()].sort((a, b) => (a.name < b.name ? -1 : a.name > b.name ? 1 : a.version < b.version ? -1 : 1))

@@ -25,18 +25,24 @@ export function parseYarnLock (text: string): Map<string, Entry> {
     const descriptors = head.slice(0, -1).split(/,\s*/).map(descriptor).filter((d): d is [string, string] => d !== null)
     if (descriptors.length === 0) continue
     let version = ''
+    let resolved: string | null = null
     const deps: Array<[string, string]> = []
     let inDeps = false
     for (const line of lines.slice(1)) {
       const vm = /^ {2}version:? "?([^"\s]+)"?\s*$/.exec(line)
       if (vm !== null) { version = vm[1] as string; inDeps = false; continue }
+      // Berry: resolution: "lodash@npm:4.17.21" names the real package (an alias's descriptor names the alias).
+      const rm = /^ {2}resolution: "?((?:@[^@/"]+\/)?[^@"]+)@/.exec(line)
+      if (rm !== null) { resolved = rm[1] as string; continue }
       if (/^ {2}(dependencies|optionalDependencies):\s*$/.test(line)) { inDeps = true; continue }
       if (/^ {2}\S/.test(line)) { inDeps = false; continue }
       const dm = inDeps ? /^ {4}("?[^"\s:]+"?):?\s+"?([^"]+)"?\s*$/.exec(line) : null
       if (dm !== null) deps.push([unquote(dm[1] as string), (dm[2] as string).replace(/^npm:/, '')])
     }
     if (version === '' || version === '0.0.0-use.local') continue
-    const entry = { name: descriptors[0]?.[0] as string, version, deps }
+    // Classic aliases: "alias@npm:lodash@4.17.21" as the descriptor's range.
+    const aliasOf = /^npm:((?:@[^@/]+\/)?[^@]+)@/.exec(descriptors[0]?.[1] ?? '')
+    const entry = { name: resolved ?? aliasOf?.[1] ?? (descriptors[0]?.[0] as string), version, deps }
     for (const [n, r] of descriptors) out.set(`${n}@${r}`, entry)
   }
   return out
