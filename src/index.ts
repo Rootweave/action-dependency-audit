@@ -1,7 +1,9 @@
 // @rootweave/action-dependency-audit: the npm dependencies bundled into the GitHub Actions a workflow uses, and their
 // known vulnerabilities. Not released yet; see README.md.
+import { pnpmProductionDependencies } from './pnpm.js'
 import { yarnProductionDependencies } from './yarn.js'
 
+export { pnpmProductionDependencies } from './pnpm.js'
 export { parseYarnLock, yarnProductionDependencies } from './yarn.js'
 
 /** A step's `uses:` value split into its parts, or null for local actions (./path) and Docker images (docker://). */
@@ -114,6 +116,8 @@ export async function auditWorkflows (workflows: string[], options: { fetch?: Fe
     for (const base of [...new Set([dir, ''])]) {
       const npm = await fetcher(raw(`${base}package-lock.json`))
       if (npm.status === 200) { lockfile = `${base}package-lock.json`; locked = lockedProductionDependencies(await npm.text()); break }
+      const pnpm = await fetcher(raw(`${base}pnpm-lock.yaml`))
+      if (pnpm.status === 200) { lockfile = `${base}pnpm-lock.yaml`; locked = pnpmProductionDependencies(await pnpm.text()); break }
       const yarn = await fetcher(raw(`${base}yarn.lock`))
       if (yarn.status === 200) {
         lockfile = `${base}yarn.lock`
@@ -123,7 +127,7 @@ export async function auditWorkflows (workflows: string[], options: { fetch?: Fe
       }
     }
     if (locked === null) {
-      result.actions.push({ action: label, commit, kind, lockfile, dependencies: 0, note: lockfile === null ? 'no package-lock.json or yarn.lock (pnpm lockfiles are not read yet)' : `${lockfile} not readable` })
+      result.actions.push({ action: label, commit, kind, lockfile, dependencies: 0, note: lockfile === null ? 'no lockfile (package-lock.json, pnpm-lock.yaml, yarn.lock)' : `${lockfile} not readable` })
       continue
     }
     result.actions.push({ action: label, commit, kind, lockfile, dependencies: locked.length })

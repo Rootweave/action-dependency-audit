@@ -30,9 +30,11 @@ recursively) to commits, reads `package-lock.json` at that commit (next to
 production dependencies (yarn lockfiles too, classic and Berry: the closure of
 `package.json`'s dependencies through the lockfile; Docker's actions use
 them: `docker/login-action` v4.8.0 has 150 production dependencies, 5 of them
-with OSV advisories). Not yet: pnpm lockfiles, checking that a
+with OSV advisories; and pnpm lockfiles, versions 6 to 9: `pnpm/action-setup`
+v6.1.1 has 82, 12 with advisories). Files at commits are cached (ref lookups
+for an hour). Not yet: checking that a
 lockfile's production dependencies are what the committed bundle contains,
-caching, SARIF.
+SARIF.
 
 Why, who needs it, and what exists today: [docs/why.md](docs/why.md).
 
