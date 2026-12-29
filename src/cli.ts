@@ -3,14 +3,16 @@
 // (.github/workflows/*.yml) use, and their OSV advisories. GITHUB_TOKEN or GH_TOKEN, if set, is used for GitHub's API.
 // Exit status: 1 if a bundled dependency has advisories, 2 on errors, else 0.
 import { readdirSync, readFileSync, statSync } from 'node:fs'
+import { homedir } from 'node:os'
 import { join } from 'node:path'
-import { auditWorkflows } from './index.js'
+import { cachedFetcher } from './cache.js'
+import { auditWorkflows, type Fetcher } from './index.js'
 
 async function main (argv: string[]): Promise<number> {
   const json = argv.includes('--json')
-  const args = argv.filter((a) => a !== '--json')
+  const args = argv.filter((a) => a !== '--json' && a !== '--no-cache')
   if (args.some((a) => a === '-h' || a === '--help')) {
-    console.log('usage: action-dependency-audit [DIR] [--json]   (DIR: a repository; default: the current directory)')
+    console.log('usage: action-dependency-audit [DIR] [--json] [--no-cache]   (DIR: a repository; default: the current directory)')
     return 0
   }
   const dir = join(args[0] ?? '.', '.github', 'workflows')
@@ -22,7 +24,10 @@ async function main (argv: string[]): Promise<number> {
     return 2
   }
   const token = process.env.GITHUB_TOKEN ?? process.env.GH_TOKEN
-  const result = await auditWorkflows(files.map((f) => readFileSync(f, 'utf8')), { token })
+  // Files at commits are cached for good, ref lookups for an hour (XDG_CACHE_HOME or ~/.cache).
+  const cacheDir = join(process.env.XDG_CACHE_HOME ?? join(homedir(), '.cache'), 'action-dependency-audit')
+  const fetch = argv.includes('--no-cache') ? undefined : cachedFetcher(globalThis.fetch as unknown as Fetcher, cacheDir)
+  const result = await auditWorkflows(files.map((f) => readFileSync(f, 'utf8')), { token, ...(fetch ? { fetch } : {}) })
   if (json) {
     console.log(JSON.stringify(result, null, 1))
   } else {
