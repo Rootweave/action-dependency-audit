@@ -1,5 +1,6 @@
 // SARIF 2.1.0 for GitHub code scanning: one result per bundled package with advisories, at the workflow line whose
-// `uses:` brings it in.
+// `uses:` brings it in. security-severity: GitHub's severity of the worst advisory, as a score (CRITICAL 9.5, HIGH 8.0,
+// MODERATE 5.5, LOW 2.0), so that code scanning ranks the results.
 import type { AuditResult } from './index.js'
 
 export function toSarif (result: AuditResult, version = '0.0.0'): object {
@@ -21,11 +22,14 @@ export function toSarif (result: AuditResult, version = '0.0.0'): object {
       invocations: [{ executionSuccessful: !result.incomplete, toolExecutionNotifications: notifications }],
       results: result.findings.map((f) => ({
         ruleId: rule.id,
-        level: 'warning',
+        level: f.severity === 'CRITICAL' || f.severity === 'HIGH' ? 'error' : f.severity === 'LOW' ? 'note' : 'warning',
         message: { text: `${f.action}${f.via.length ? ` (used through ${f.via.join(' > ')})` : ''} bundles ${f.package}@${f.version}: ${f.advisories.join(', ')}` },
         locations: f.origins.map((o) => ({ physicalLocation: { artifactLocation: { uri: o.file.replace(/\\/g, '/') }, region: { startLine: o.line } } })),
         partialFingerprints: { 'bundledDependency/v1': `${f.action}|${f.package}@${f.version}` },
-        properties: { action: f.action, commit: f.commit, package: f.package, version: f.version, advisories: f.advisories }
+        properties: {
+          action: f.action, commit: f.commit, package: f.package, version: f.version, advisories: f.advisories,
+          ...(f.severity !== undefined ? { severity: f.severity, 'security-severity': ({ CRITICAL: '9.5', HIGH: '8.0', MODERATE: '5.5', LOW: '2.0' } as Record<string, string>)[f.severity] } : {})
+        }
       }))
     }]
   }

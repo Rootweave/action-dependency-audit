@@ -50,7 +50,9 @@ them: `docker/login-action` v4.8.0 has 150 production dependencies, 5 of them
 with OSV advisories; and pnpm lockfiles, versions 6 to 9: `pnpm/action-setup`
 v6.1.1 has 82, 12 with advisories). Files at commits are cached (ref lookups
 for an hour). `--sarif` writes SARIF 2.1.0 for code scanning, each result at
-the workflow line whose `uses:` brings the package in. `--confirm` checks
+the workflow line whose `uses:` brings the package in, ranked by GitHub's
+severity of the worst advisory (`security-severity`: CRITICAL 9.5, HIGH 8.0,
+MODERATE 5.5, LOW 2.0; from OSV's records). `--confirm` checks
 for each package with advisories whether the action's committed bundle
 contains it (its distinctive string literals, from the npm tarball at the
 locked version; see the measurement in docs/why.md): actions/checkout

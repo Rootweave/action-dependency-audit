@@ -120,3 +120,16 @@ test('npm closure: workspace packages are not npm packages; an empty workspace i
   assert.deepEqual(lockedProductionDependencies(lock), [{ name: 'left', version: '1.3.0' }])
   assert.deepEqual(lockedProductionDependencies(lock, 'packages/empty'), [])
 })
+
+test('severity from OSV records; SARIF security-severity and level', async () => {
+  const { toSarif } = await import('../dist/sarif.js')
+  const files = node({ packages: { '': { dependencies: { undici: '*' } }, 'node_modules/undici': { version: '6.27.0' } } })
+  files['https://api.osv.dev/v1/vulns/GHSA-a'] = JSON.stringify({ id: 'GHSA-a', database_specific: { severity: 'MODERATE' } })
+  files['https://api.osv.dev/v1/vulns/GHSA-b'] = JSON.stringify({ id: 'GHSA-b', database_specific: { severity: 'HIGH' } })
+  const fetch = fetcherFor(files, async (q) => ({ status: 200, text: async () => JSON.stringify({ results: q.map(() => ({ vulns: [{ id: 'GHSA-a' }, { id: 'GHSA-b' }] })) }) }))
+  const r = await auditWorkflows([{ path: 'w.yml', text: '- uses: actions/checkout@v7\n' }], { fetch })
+  assert.equal(r.findings[0].severity, 'HIGH')
+  const res = toSarif(r).runs[0].results[0]
+  assert.equal(res.level, 'error')
+  assert.equal(res.properties['security-severity'], '8.0')
+})

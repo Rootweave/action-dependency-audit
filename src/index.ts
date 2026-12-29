@@ -155,7 +155,11 @@ export interface Finding {
   advisories: string[]
   /** With `confirm`: whether the action's committed bundle contains the package (null: no way to tell). */
   inBundle?: boolean | null
+  /** The highest GitHub severity of the advisories (LOW, MODERATE, HIGH, CRITICAL), if OSV gives one. */
+  severity?: string
 }
+
+const SEVERITY_ORDER = ['LOW', 'MODERATE', 'HIGH', 'CRITICAL']
 
 export interface ActionResult { action: string, commit: string | null, kind: string, lockfile: string | null, dependencies: number, note?: string }
 
@@ -298,8 +302,29 @@ export async function auditWorkflows (workflows: Array<string | { path: string, 
       if (ids.size > 0) result.findings.push({ origins: d.origins, via: d.via, action: d.action, commit: d.commit, package: d.name, version: d.version, advisories: [...ids].sort() })
     }
   }
+  await addSeverities(result, fetcher)
   if (options.confirm !== undefined) await confirmFindings(result, bundles, fetcher, options.confirm)
   return result
+}
+
+/** Each finding's highest GitHub severity, from OSV's records of its advisories (database_specific.severity). */
+async function addSeverities (result: AuditResult, fetcher: Fetcher): Promise<void> {
+  const ids = [...new Set(result.findings.flatMap((f) => f.advisories))]
+  const severity = new Map<string, string>()
+  for (let i = 0; i < ids.length; i += 8) {
+    await Promise.all(ids.slice(i, i + 8).map(async (id) => {
+      try {
+        const res = await fetcher(`https://api.osv.dev/v1/vulns/${encodeURIComponent(id)}`)
+        if (res.status !== 200) return
+        const sev = (JSON.parse(await res.text()) as { database_specific?: { severity?: unknown } }).database_specific?.severity
+        if (typeof sev === 'string' && SEVERITY_ORDER.includes(sev.toUpperCase())) severity.set(id, sev.toUpperCase())
+      } catch {}
+    }))
+  }
+  for (const f of result.findings) {
+    const levels = f.advisories.map((a) => severity.get(a)).filter((x): x is string => x !== undefined)
+    if (levels.length > 0) f.severity = levels.sort((a, b) => SEVERITY_ORDER.indexOf(b) - SEVERITY_ORDER.indexOf(a))[0]
+  }
 }
 
 async function confirmFindings (result: AuditResult, bundles: Map<string, string[]>, fetcher: Fetcher, bytes: BytesFetcher): Promise<void> {

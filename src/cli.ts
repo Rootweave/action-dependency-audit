@@ -86,7 +86,7 @@ async function main (argv: string[]): Promise<number> {
       console.log(`${a.action} (${a.commit?.slice(0, 12) ?? '?'}): ${status}`)
       for (const f of found) {
         const where = f.inBundle === true ? ' [in the bundle]' : f.inBundle === false ? ' [not found in the bundle]' : ''
-        console.log(`  ${f.package}@${f.version}${where}: ${f.advisories.join(', ')}${f.via.length ? ` (via ${f.via.join(' > ')})` : ''}`)
+        console.log(`  ${f.package}@${f.version}${where}${f.severity ? ` ${f.severity}` : ''}: ${f.advisories.join(', ')}${f.via.length ? ` (via ${f.via.join(' > ')})` : ''}`)
       }
     }
     console.log(`${result.actions.length} actions; ${new Set(result.findings.map((f) => f.action)).size} of them bundle dependencies with advisories (${result.findings.length} packages).`)
