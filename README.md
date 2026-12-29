@@ -27,7 +27,10 @@ State on `main`: `node dist/cli.js [DIR] [--json]` resolves the `uses:` of
 DIR's workflows (steps, reusable workflows and composite actions,
 recursively) to commits, reads `package-lock.json` at that commit (next to
 `action.yml`, else at the repository root), and queries OSV for its
-production dependencies. Not yet: yarn and pnpm lockfiles, checking that a
+production dependencies (yarn lockfiles too, classic and Berry: the closure of
+`package.json`'s dependencies through the lockfile; Docker's actions use
+them: `docker/login-action` v4.8.0 has 150 production dependencies, 5 of them
+with OSV advisories). Not yet: pnpm lockfiles, checking that a
 lockfile's production dependencies are what the committed bundle contains,
 caching, SARIF.
 

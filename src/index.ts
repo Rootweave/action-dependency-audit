@@ -1,5 +1,8 @@
 // @rootweave/action-dependency-audit: the npm dependencies bundled into the GitHub Actions a workflow uses, and their
 // known vulnerabilities. Not released yet; see README.md.
+import { yarnProductionDependencies } from './yarn.js'
+
+export { parseYarnLock, yarnProductionDependencies } from './yarn.js'
 
 /** A step's `uses:` value split into its parts, or null for local actions (./path) and Docker images (docker://). */
 export interface ActionRef { owner: string, repo: string, path: string, ref: string }
@@ -108,12 +111,19 @@ export async function auditWorkflows (workflows: string[], options: { fetch?: Fe
     // The lockfile next to action.yml, else at the repository root.
     let lockfile: string | null = null
     let locked: Array<{ name: string, version: string }> | null = null
-    for (const p of [...new Set([`${dir}package-lock.json`, 'package-lock.json'])]) {
-      const res = await fetcher(raw(p))
-      if (res.status === 200) { lockfile = p; locked = lockedProductionDependencies(await res.text()); break }
+    for (const base of [...new Set([dir, ''])]) {
+      const npm = await fetcher(raw(`${base}package-lock.json`))
+      if (npm.status === 200) { lockfile = `${base}package-lock.json`; locked = lockedProductionDependencies(await npm.text()); break }
+      const yarn = await fetcher(raw(`${base}yarn.lock`))
+      if (yarn.status === 200) {
+        lockfile = `${base}yarn.lock`
+        const pj = await fetcher(raw(`${base}package.json`))
+        locked = pj.status === 200 ? yarnProductionDependencies(await yarn.text(), await pj.text()) : null
+        break
+      }
     }
     if (locked === null) {
-      result.actions.push({ action: label, commit, kind, lockfile, dependencies: 0, note: lockfile === null ? 'no package-lock.json (yarn and pnpm lockfiles are not read yet)' : 'package-lock.json not readable' })
+      result.actions.push({ action: label, commit, kind, lockfile, dependencies: 0, note: lockfile === null ? 'no package-lock.json or yarn.lock (pnpm lockfiles are not read yet)' : `${lockfile} not readable` })
       continue
     }
     result.actions.push({ action: label, commit, kind, lockfile, dependencies: locked.length })
