@@ -72,3 +72,9 @@ test('npm lockfiles: production closure from the package (workspace or root), ne
   // A workspace action: its own dependencies, through a workspace link.
   assert.deepEqual(lockedProductionDependencies(lock, 'packages/action-x'), [{ name: 'c', version: '3.1.0' }, { name: 'd', version: '4.0.0' }])
 })
+
+test('uses: in flow style and with quoted keys', async () => {
+  const { usesIn } = await import('../dist/index.js')
+  assert.deepEqual(usesIn('steps:\n  - { name: a, uses: actions/checkout@v7, with: { fetch-depth: 0 } }\n  - "uses": actions/setup-node@v7\n  - run: echo uses-not-a-key\n'),
+    ['actions/checkout@v7', 'actions/setup-node@v7'])
+})

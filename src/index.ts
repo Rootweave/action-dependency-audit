@@ -31,8 +31,10 @@ export function usesIn (text: string): string[] {
 export function usesWithLines (text: string): Array<{ uses: string, line: number }> {
   const out: Array<{ uses: string, line: number }> = []
   text.split(/\r?\n/).forEach((line, i) => {
-    const m = /^\s*(?:-\s+)?uses:\s*(?:"([^"]*)"|'([^']*)'|([^\s#]+))/.exec(line)
-    if (m !== null) out.push({ uses: (m[1] ?? m[2] ?? m[3] ?? '').trim(), line: i + 1 })
+    const m = /^\s*(?:-\s+)?["']?uses["']?:\s*(?:"([^"]*)"|'([^']*)'|([^\s#]+))/.exec(line)
+    if (m !== null) { out.push({ uses: (m[1] ?? m[2] ?? m[3] ?? '').trim(), line: i + 1 }); return }
+    // Flow style: "- { name: x, uses: owner/repo@v1, with: {...} }".
+    for (const f of line.matchAll(/[{,]\s*["']?uses["']?:\s*(?:"([^"]*)"|'([^']*)'|([^\s,}#]+))/g)) out.push({ uses: (f[1] ?? f[2] ?? f[3] ?? '').trim(), line: i + 1 })
   })
   return out
 }
