@@ -1,0 +1,30 @@
+{
+  "name": "@rootweave/action-dependency-audit",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Audit the npm dependencies bundled into the GitHub Actions your workflows use (not released yet)",
+  "keywords": ["github-actions", "workflow", "audit", "npm", "osv", "vulnerability", "security", "sarif"],
+  "license": "MIT",
+  "author": "Rootweave",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Rootweave/action-dependency-audit.git"
+  },
+  "homepage": "https://github.com/Rootweave/action-dependency-audit#readme",
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "files": [
+    "dist",
+    "CHANGELOG.md"
+  ],
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "test": "tsc -p tsconfig.json && node --test test/*.test.mjs"
+  },
+  "devDependencies": {
+    "@types/node": "22.20.8",
+    "typescript": "^7.1.2"
+  }
+}

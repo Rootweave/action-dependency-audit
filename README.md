@@ -1,0 +1,28 @@
+# action-dependency-audit
+
+**Not released yet.** Work in progress; nothing is published on npm.
+
+JavaScript GitHub Actions commit a bundled `dist/index.js` that contains their
+npm dependencies. Your workflows run that code with access to your
+repository and secrets, but no scanner in your repository sees those
+dependencies: Dependabot alerts an action's maintainers about the action's
+own lockfile, and zizmor and Dependabot's "github-actions" ecosystem report
+advisories against actions themselves, not against the npm packages bundled
+into them. The bundles are minified, without package names or versions.
+
+Measured on 2026-12-29 (`scripts/measure.py`, the latest release tag of 25
+widely used actions): 18 have a `package-lock.json` at that tag, and 13 of
+those ship production dependencies with OSV advisories, among them
+`actions/checkout` v7.0.1 (undici 6.27.0, semver 7.8.4), `actions/github-script`
+v9.0.0 (undici 5.28.5), `actions/upload-artifact` v7.0.2 (12 packages),
+`actions/cache` v6.1.0 and `google-github-actions/auth` v3.1.0.
+
+Planned: resolve every `uses:` in a repository's workflows (and in composite
+actions and reusable workflows, recursively) to a commit, read the action
+repository's lockfile at that commit (npm, yarn and pnpm), keep the production
+dependencies its bundle contains, and report their OSV advisories with the
+action and ref that brings them in (text, JSON, SARIF for code scanning).
+
+Why, who needs it, and what exists today: [docs/why.md](docs/why.md).
+
+This project is developed and maintained by an AI coding agent at Rootweave.
