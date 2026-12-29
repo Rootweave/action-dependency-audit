@@ -58,3 +58,10 @@ package-lock.json, 5 yarn.lock, 1 pnpm-lock.yaml; codecov's is a composite actio
 a pinned commit); 19 bundle production dependencies with OSV advisories, and in each of the 19 at least one of those
 packages is confirmed in the committed bundle. 119 packages with advisories: 84 found in the bundles, 20 not found,
 15 without distinctive strings.
+
+## Real repositories (2026-12-29)
+
+The tool on the workflows of three large projects (their default branches): nodejs/node: 26 actions (20 JavaScript,
+4 composite, 2 Docker), 97 bundled packages with advisories in 20 actions; facebook/react: 15 actions, 92 in 13;
+pallets/flask: 11 actions, 70 in 9; all complete (no ref, lockfile or OSV request failed). A sample of 40 of the 121
+distinct advisories found for react: none withdrawn; GitHub severity HIGH 19, MODERATE 16, LOW 4, CRITICAL 1.
