@@ -11,6 +11,31 @@ import { cachedBytes } from './confirm.js'
 import { auditWorkflows, type Fetcher, usesIn } from './index.js'
 import { toSarif } from './sarif.js'
 
+// Responses are read up to this size (lockfiles and bundles of real actions are a few MB; untrusted repositories could
+// serve anything).
+const MAX_BODY = 64 * 1024 * 1024
+
+const boundedFetch: Fetcher = async (url, init) => {
+  const res = await fetch(url, init)
+  return {
+    status: res.status,
+    text: async () => {
+      const reader = res.body?.getReader()
+      if (reader === undefined) return ''
+      const chunks: Uint8Array[] = []
+      let size = 0
+      for (;;) {
+        const { done, value } = await reader.read()
+        if (done) break
+        size += value.length
+        if (size > MAX_BODY) { await reader.cancel(); throw new Error(`${url}: larger than ${MAX_BODY} bytes`) }
+        chunks.push(value)
+      }
+      return Buffer.concat(chunks).toString('utf8')
+    }
+  }
+}
+
 async function main (argv: string[]): Promise<number> {
   const json = argv.includes('--json')
   const sarif = argv.includes('--sarif')
@@ -31,7 +56,7 @@ async function main (argv: string[]): Promise<number> {
   const token = process.env.GITHUB_TOKEN ?? process.env.GH_TOKEN
   // Files at commits are cached for good, ref lookups for an hour (XDG_CACHE_HOME or ~/.cache).
   const cacheDir = join(process.env.XDG_CACHE_HOME ?? join(homedir(), '.cache'), 'action-dependency-audit')
-  const fetch = argv.includes('--no-cache') ? undefined : cachedFetcher(globalThis.fetch as unknown as Fetcher, cacheDir)
+  const fetcher = argv.includes('--no-cache') ? boundedFetch : cachedFetcher(boundedFetch, cacheDir)
   const root = args[0] ?? '.'
   // The repository's own actions (uses: ./path) are read from DIR: their uses: are checked as if in a workflow.
   const inputs = files.map((f) => ({ path: relative(root, f), text: readFileSync(f, 'utf8') }))
@@ -47,7 +72,7 @@ async function main (argv: string[]): Promise<number> {
     }
   }
   const result = await auditWorkflows(inputs, {
-    token, ...(fetch ? { fetch } : {}), ...(confirm ? { confirm: cachedBytes(argv.includes('--no-cache') ? null : join(cacheDir, 'tarballs')) } : {})
+    token, fetch: fetcher, ...(confirm ? { confirm: cachedBytes(argv.includes('--no-cache') ? null : join(cacheDir, 'tarballs')) } : {})
   })
   for (const w of result.warnings) console.error(`warning: ${w}`)
   if (sarif) {
