@@ -47,8 +47,8 @@ v7.0.1's undici 6.27.0 and semver 7.8.4, for example, are in its bundle.
 Production dependencies are the closure of the package's `dependencies`
 (the action's own workspace in a monorepo, if the lockfile has one; npm and
 pnpm). Limitations known so far: `uses:` is read line by line
-(flow-style YAML and `uses:` lines inside `run:` scripts are not handled
-exactly; expressions such as `${{ matrix.action }}` are reported as not
+(block and flow style; a `uses:` line inside a `run:` script would be taken
+as one; expressions such as `${{ matrix.action }}` are reported as not
 checked); `--confirm` searches only the files `action.yml` runs (not split
 chunks) and says that a package is in the bundle, not which version of it;
 private actions are not read. Exit status 2 means something could not be
