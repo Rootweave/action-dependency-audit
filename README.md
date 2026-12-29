@@ -28,7 +28,19 @@ repository's lockfile at that commit (npm, yarn and pnpm), keep the production
 dependencies its bundle contains, and report their OSV advisories with the
 action and ref that brings them in (text, JSON, SARIF for code scanning).
 
-State on `main`: `node dist/cli.js [DIR] [--json]` resolves the `uses:` of
+State on `main`:
+
+```
+npm ci && npm run build
+GITHUB_TOKEN=... node dist/cli.js [DIR] [--json | --sarif] [--confirm] [--no-cache]
+```
+
+Exit status: 2 if something could not be checked (the result is incomplete),
+else 1 if a bundled dependency has advisories, else 0. The token is optional
+(GitHub's API allows 60 unauthenticated requests an hour) and is sent only to
+api.github.com.
+
+It resolves the `uses:` of
 DIR's workflows (steps, reusable workflows and composite actions,
 recursively) to commits, reads `package-lock.json` at that commit (next to
 `action.yml`, else at the repository root), and queries OSV for its
