@@ -36,3 +36,17 @@ advisories, with the action and ref that brings them in; offline/cache-friendly;
 Open questions: actions without lockfiles; bundles built from a different commit than the tag's lockfile (dist is
 committed; check that the bundle was built from the same lockfile); Docker actions (image scanning is another tool's
 job); rate limits for raw.githubusercontent / API.
+
+## Does the lockfile match the bundle? (2026-12-29, scripts/bundle-fingerprints.py)
+
+For each production dependency in the lockfile at the action's commit: are its distinctive string literals (24 to 120
+characters, prose-like, from the package's npm tarball at the locked version) in the committed bundle (action.yml's
+main/pre/post files)? "Present" = at least two found (or all, if it has fewer).
+
+- actions/checkout v7.0.1: 24 dependencies: 19 present (undici 6.27.0: 253 of 254 literals; semver 7.8.4: 10 of 11),
+  1 not found (universal-user-agent: 1 of 8), 4 without literals (type-only packages such as @octokit/types).
+- actions/github-script v9.0.0: 35: 23 present, 1 not found, 11 without literals.
+- actions/setup-node v7.2.0: 59: 47 present, 4 not found, 8 without literals.
+
+So the lockfile's production dependencies are, with few exceptions, what the bundle contains (the packages with
+advisories above are present); the tool can confirm presence per package with the same fingerprints.
