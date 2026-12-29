@@ -1,0 +1,41 @@
+#!/usr/bin/env node
+// action-dependency-audit [DIR] [--json]: the npm dependencies bundled into the GitHub Actions that DIR's workflows
+// (.github/workflows/*.yml) use, and their OSV advisories. GITHUB_TOKEN or GH_TOKEN, if set, is used for GitHub's API.
+// Exit status: 1 if a bundled dependency has advisories, 2 on errors, else 0.
+import { readdirSync, readFileSync, statSync } from 'node:fs'
+import { join } from 'node:path'
+import { auditWorkflows } from './index.js'
+
+async function main (argv: string[]): Promise<number> {
+  const json = argv.includes('--json')
+  const args = argv.filter((a) => a !== '--json')
+  if (args.some((a) => a === '-h' || a === '--help')) {
+    console.log('usage: action-dependency-audit [DIR] [--json]   (DIR: a repository; default: the current directory)')
+    return 0
+  }
+  const dir = join(args[0] ?? '.', '.github', 'workflows')
+  let files: string[]
+  try {
+    files = readdirSync(dir).filter((f) => /\.ya?ml$/.test(f)).map((f) => join(dir, f)).filter((f) => statSync(f).isFile())
+  } catch {
+    console.error(`action-dependency-audit: no workflows in ${dir}`)
+    return 2
+  }
+  const token = process.env.GITHUB_TOKEN ?? process.env.GH_TOKEN
+  const result = await auditWorkflows(files.map((f) => readFileSync(f, 'utf8')), { token })
+  if (json) {
+    console.log(JSON.stringify(result, null, 1))
+  } else {
+    for (const w of result.warnings) console.error(`warning: ${w}`)
+    for (const a of result.actions) {
+      const found = result.findings.filter((f) => f.action === a.action)
+      const status = a.note ?? (a.kind !== 'node' ? a.kind : `${a.dependencies} production dependencies, ${found.length} with advisories`)
+      console.log(`${a.action} (${a.commit?.slice(0, 12) ?? '?'}): ${status}`)
+      for (const f of found) console.log(`  ${f.package}@${f.version}: ${f.advisories.join(', ')}${f.via.length ? ` (via ${f.via.join(' > ')})` : ''}`)
+    }
+    console.log(`${result.actions.length} actions; ${new Set(result.findings.map((f) => f.action)).size} bundle dependencies with advisories (${result.findings.length} packages).`)
+  }
+  return result.findings.length > 0 ? 1 : 0
+}
+
+main(process.argv.slice(2)).then((code) => { process.exitCode = code }, (e) => { console.error(`action-dependency-audit: ${e instanceof Error ? e.message : String(e)}`); process.exitCode = 2 })

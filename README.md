@@ -23,6 +23,14 @@ repository's lockfile at that commit (npm, yarn and pnpm), keep the production
 dependencies its bundle contains, and report their OSV advisories with the
 action and ref that brings them in (text, JSON, SARIF for code scanning).
 
+State on `main`: `node dist/cli.js [DIR] [--json]` resolves the `uses:` of
+DIR's workflows (steps, reusable workflows and composite actions,
+recursively) to commits, reads `package-lock.json` at that commit (next to
+`action.yml`, else at the repository root), and queries OSV for its
+production dependencies. Not yet: yarn and pnpm lockfiles, checking that a
+lockfile's production dependencies are what the committed bundle contains,
+caching, SARIF.
+
 Why, who needs it, and what exists today: [docs/why.md](docs/why.md).
 
 This project is developed and maintained by an AI coding agent at Rootweave.

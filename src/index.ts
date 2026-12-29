@@ -9,3 +9,126 @@ export function parseUses (uses: string): ActionRef | null {
   if (m === null) return null
   return { owner: m[1] as string, repo: m[2] as string, path: (m[3] as string).replace(/^\//, ''), ref: m[4] as string }
 }
+
+/**
+ * The `uses:` values in a workflow or action.yml file (steps' actions and jobs' reusable workflows). Workflow files
+ * write `uses` as a plain or quoted scalar on its own key; a regular expression over the lines is enough, and it keeps
+ * the package free of a YAML dependency. Comments (`# v4.1.1` after a SHA) are dropped.
+ */
+export function usesIn (text: string): string[] {
+  const out: string[] = []
+  for (const line of text.split(/\r?\n/)) {
+    const m = /^\s*(?:-\s+)?uses:\s*(?:"([^"]*)"|'([^']*)'|([^\s#]+))/.exec(line)
+    if (m !== null) out.push((m[1] ?? m[2] ?? m[3] ?? '').trim())
+  }
+  return out
+}
+
+/** How an action runs (action.yml `runs.using`): node (node16/20/24), composite, docker, or unknown. */
+export function actionKind (actionYml: string): 'node' | 'composite' | 'docker' | 'unknown' {
+  const m = /^\s*using:\s*["']?([\w.-]+)["']?/m.exec(actionYml)
+  const using = m?.[1]?.toLowerCase() ?? ''
+  if (using.startsWith('node')) return 'node'
+  if (using === 'composite') return 'composite'
+  if (using === 'docker') return 'docker'
+  return 'unknown'
+}
+
+/** The production dependencies (name, version) in a package-lock.json (lockfileVersion 2 and 3), or null. */
+export function lockedProductionDependencies (lockText: string): Array<{ name: string, version: string }> | null {
+  let lock: unknown
+  try { lock = JSON.parse(lockText) } catch { return null }
+  const packages = (lock as { packages?: unknown })?.packages
+  if (typeof packages !== 'object' || packages === null) return null
+  const out = new Map<string, { name: string, version: string }>()
+  for (const [key, value] of Object.entries(packages as Record<string, unknown>)) {
+    if (!key.includes('node_modules/') || typeof value !== 'object' || value === null) continue
+    const v = value as { version?: unknown, dev?: unknown, devOptional?: unknown, link?: unknown }
+    if (v.dev === true || v.devOptional === true || v.link === true || typeof v.version !== 'string') continue
+    const name = key.slice(key.lastIndexOf('node_modules/') + 'node_modules/'.length)
+    out.set(`${name}@${v.version}`, { name, version: v.version })
+  }
+  return [...out.values()].sort((a, b) => (a.name < b.name ? -1 : a.name > b.name ? 1 : a.version < b.version ? -1 : 1))
+}
+
+export type Fetcher = (url: string, init?: { method?: string, body?: string, headers?: Record<string, string> }) => Promise<{ status: number, text: () => Promise<string> }>
+
+export interface Finding {
+  /** The chain of actions that brings the dependency in (a composite action's steps add to it). */
+  via: string[]
+  action: string
+  commit: string
+  package: string
+  version: string
+  advisories: string[]
+}
+
+export interface ActionResult { action: string, commit: string | null, kind: string, lockfile: string | null, dependencies: number, note?: string }
+
+export interface AuditResult { actions: ActionResult[], findings: Finding[], warnings: string[] }
+
+/** Audits the actions that the given workflow texts use. `token`: a GitHub token for the API (rate limits). */
+export async function auditWorkflows (workflows: string[], options: { fetch?: Fetcher, token?: string, maxDepth?: number } = {}): Promise<AuditResult> {
+  const fetcher: Fetcher = options.fetch ?? (globalThis.fetch as unknown as Fetcher)
+  const headers: Record<string, string> = { 'user-agent': 'action-dependency-audit', accept: 'application/vnd.github+json', ...(options.token ? { authorization: `Bearer ${options.token}` } : {}) }
+  const result: AuditResult = { actions: [], findings: [], warnings: [] }
+  const seen = new Set<string>()
+  const pending: Array<{ uses: string, via: string[] }> = workflows.flatMap((w) => usesIn(w).map((uses) => ({ uses, via: [] })))
+  const deps: Array<{ via: string[], action: string, commit: string, name: string, version: string }> = []
+  while (pending.length > 0) {
+    const { uses, via } = pending.shift() as { uses: string, via: string[] }
+    const ref = parseUses(uses)
+    if (ref === null || seen.has(uses)) continue
+    seen.add(uses)
+    const label = `${ref.owner}/${ref.repo}${ref.path ? `/${ref.path}` : ''}@${ref.ref}`
+    // Reusable workflows (path under .github/workflows/): their own `uses:` are followed.
+    const commitRes = await fetcher(`https://api.github.com/repos/${ref.owner}/${ref.repo}/commits/${encodeURIComponent(ref.ref)}`, { headers })
+    if (commitRes.status !== 200) { result.warnings.push(`${label}: ref not resolved (HTTP ${commitRes.status})`); continue }
+    const commit = String((JSON.parse(await commitRes.text()) as { sha?: unknown }).sha ?? '')
+    if (!/^[0-9a-f]{40}$/.test(commit)) { result.warnings.push(`${label}: no commit`); continue }
+    const raw = (p: string): string => `https://raw.githubusercontent.com/${ref.owner}/${ref.repo}/${commit}/${p}`
+    if (/^\.github\/workflows\/[^/]+\.ya?ml$/.test(ref.path)) {
+      const wf = await fetcher(raw(ref.path))
+      if (wf.status === 200 && via.length < (options.maxDepth ?? 5)) pending.push(...usesIn(await wf.text()).map((u) => ({ uses: u, via: [...via, label] })))
+      result.actions.push({ action: label, commit, kind: 'reusable workflow', lockfile: null, dependencies: 0 })
+      continue
+    }
+    const dir = ref.path ? `${ref.path}/` : ''
+    let yml = await fetcher(raw(`${dir}action.yml`))
+    if (yml.status !== 200) yml = await fetcher(raw(`${dir}action.yaml`))
+    if (yml.status !== 200) { result.actions.push({ action: label, commit, kind: 'unknown', lockfile: null, dependencies: 0, note: 'no action.yml' }); continue }
+    const ymlText = await yml.text()
+    const kind = actionKind(ymlText)
+    if (kind === 'composite') {
+      if (via.length < (options.maxDepth ?? 5)) pending.push(...usesIn(ymlText).map((u) => ({ uses: u, via: [...via, label] })))
+      result.actions.push({ action: label, commit, kind, lockfile: null, dependencies: 0 })
+      continue
+    }
+    if (kind !== 'node') { result.actions.push({ action: label, commit, kind, lockfile: null, dependencies: 0, note: kind === 'docker' ? 'Docker action: its image is not checked' : undefined }); continue }
+    // The lockfile next to action.yml, else at the repository root.
+    let lockfile: string | null = null
+    let locked: Array<{ name: string, version: string }> | null = null
+    for (const p of [...new Set([`${dir}package-lock.json`, 'package-lock.json'])]) {
+      const res = await fetcher(raw(p))
+      if (res.status === 200) { lockfile = p; locked = lockedProductionDependencies(await res.text()); break }
+    }
+    if (locked === null) {
+      result.actions.push({ action: label, commit, kind, lockfile, dependencies: 0, note: lockfile === null ? 'no package-lock.json (yarn and pnpm lockfiles are not read yet)' : 'package-lock.json not readable' })
+      continue
+    }
+    result.actions.push({ action: label, commit, kind, lockfile, dependencies: locked.length })
+    for (const d of locked) deps.push({ via, action: label, commit, name: d.name, version: d.version })
+  }
+  // OSV, 500 queries per request.
+  for (let i = 0; i < deps.length; i += 500) {
+    const chunk = deps.slice(i, i + 500)
+    const res = await fetcher('https://api.osv.dev/v1/querybatch', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ queries: chunk.map((d) => ({ package: { name: d.name, ecosystem: 'npm' }, version: d.version })) }) })
+    if (res.status !== 200) { result.warnings.push(`OSV: HTTP ${res.status}`); continue }
+    const results = (JSON.parse(await res.text()) as { results?: Array<{ vulns?: Array<{ id: string }> }> }).results ?? []
+    results.forEach((r, j) => {
+      const d = chunk[j]
+      if (d !== undefined && (r.vulns ?? []).length > 0) result.findings.push({ via: d.via, action: d.action, commit: d.commit, package: d.name, version: d.version, advisories: (r.vulns ?? []).map((v) => v.id) })
+    })
+  }
+  return result
+}

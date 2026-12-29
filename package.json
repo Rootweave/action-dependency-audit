@@ -3,7 +3,16 @@
   "version": "0.0.0",
   "private": true,
   "description": "Audit the npm dependencies bundled into the GitHub Actions your workflows use (not released yet)",
-  "keywords": ["github-actions", "workflow", "audit", "npm", "osv", "vulnerability", "security", "sarif"],
+  "keywords": [
+    "github-actions",
+    "workflow",
+    "audit",
+    "npm",
+    "osv",
+    "vulnerability",
+    "security",
+    "sarif"
+  ],
   "license": "MIT",
   "author": "Rootweave",
   "repository": {
@@ -26,5 +35,8 @@
   "devDependencies": {
     "@types/node": "22.20.8",
     "typescript": "^7.1.2"
+  },
+  "bin": {
+    "action-dependency-audit": "./dist/cli.js"
   }
 }
