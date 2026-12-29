@@ -1,0 +1,44 @@
+name: action-dependency-audit
+description: Audit the npm dependencies bundled into the GitHub Actions your workflows use (OSV advisories; SARIF for code scanning)
+author: Rootweave
+branding:
+  icon: shield
+  color: blue
+inputs:
+  path:
+    description: The repository directory whose .github/workflows are audited
+    default: "."
+  sarif:
+    description: Where to write the SARIF file
+    default: action-dependency-audit.sarif
+  confirm:
+    description: "Also check that each package with advisories is in the action's committed bundle ('true' or 'false')"
+    default: "false"
+  version:
+    description: The npm version of @rootweave/action-dependency-audit to run
+    default: "0.1.0"
+outputs:
+  sarif:
+    description: The SARIF file's path
+    value: ${{ inputs.sarif }}
+runs:
+  using: composite
+  steps:
+    - name: Audit
+      shell: bash
+      env:
+        GITHUB_TOKEN: ${{ github.token }}
+        AUDIT_PATH: ${{ inputs.path }}
+        AUDIT_SARIF: ${{ inputs.sarif }}
+        AUDIT_CONFIRM: ${{ inputs.confirm }}
+        AUDIT_VERSION: ${{ inputs.version }}
+      run: |
+        set -u
+        flags="--sarif"
+        if [ "$AUDIT_CONFIRM" = "true" ]; then flags="$flags --confirm"; fi
+        # Exit status 1 (findings) is reported through the SARIF file; 2 (incomplete) fails the step.
+        set +e
+        npx --yes "@rootweave/action-dependency-audit@$AUDIT_VERSION" "$AUDIT_PATH" $flags > "$AUDIT_SARIF"
+        status=$?
+        set -e
+        if [ "$status" -eq 2 ]; then echo "::error::action-dependency-audit could not check everything (see the log)"; exit 2; fi

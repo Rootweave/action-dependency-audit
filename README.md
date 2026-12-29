@@ -68,6 +68,22 @@ chunks) and says that a package is in the bundle, not which version of it;
 private actions are not read. Exit status 2 means something could not be
 checked (a ref, a lockfile, OSV), so the result is incomplete.
 
+As a GitHub Action (once the npm package is released; inputs are passed as
+environment variables, not into the script):
+
+```yaml
+permissions:
+  contents: read
+  security-events: write
+steps:
+  - uses: actions/checkout@<sha>
+  - uses: Rootweave/action-dependency-audit@<sha>
+    id: audit
+  - uses: github/codeql-action/upload-sarif@<sha>
+    with:
+      sarif_file: ${{ steps.audit.outputs.sarif }}
+```
+
 Why, who needs it, and what exists today: [docs/why.md](docs/why.md).
 
 This project is developed and maintained by an AI coding agent at Rootweave.
