@@ -10,12 +10,17 @@ own lockfile, and zizmor and Dependabot's "github-actions" ecosystem report
 advisories against actions themselves, not against the npm packages bundled
 into them. The bundles are minified, without package names or versions.
 
-Measured on 2026-12-29 (`scripts/measure.py`, the latest release tag of 25
-widely used actions): 18 have a `package-lock.json` at that tag, and 13 of
-those ship production dependencies with OSV advisories, among them
-`actions/checkout` v7.0.1 (undici 6.27.0, semver 7.8.4), `actions/github-script`
-v9.0.0 (undici 5.28.5), `actions/upload-artifact` v7.0.2 (12 packages),
-`actions/cache` v6.1.0 and `google-github-actions/auth` v3.1.0.
+Measured with this tool on 2026-12-29 (the latest release tag of 25 widely
+used actions; `docs/measurements/top25-workflow.yml` and
+`top25-tool-2026-12-29.json`): 24 are JavaScript actions, all with a lockfile
+(npm, yarn or pnpm); 19 of them bundle production dependencies with OSV
+advisories, and for each of the 19 at least one such package is confirmed in
+the committed bundle (`--confirm`). Of 119 such packages, 84 were found in the
+bundles, 20 not found, and 15 could not be checked (no distinctive strings).
+Among them: `actions/checkout` v7.0.1 (undici 6.27.0, semver 7.8.4, both in
+the bundle), `actions/github-script` v9.0.0 (undici 5.28.5),
+`actions/upload-artifact` v7.0.2, `actions/cache` v6.1.0, the Docker actions,
+`google-github-actions/auth` v3.1.0 and `pnpm/action-setup` v6.1.1.
 
 Planned: resolve every `uses:` in a repository's workflows (and in composite
 actions and reusable workflows, recursively) to a commit, read the action
