@@ -6,15 +6,17 @@ import { readdirSync, readFileSync, statSync } from 'node:fs'
 import { homedir } from 'node:os'
 import { join, relative } from 'node:path'
 import { cachedFetcher } from './cache.js'
+import { cachedBytes } from './confirm.js'
 import { auditWorkflows, type Fetcher } from './index.js'
 import { toSarif } from './sarif.js'
 
 async function main (argv: string[]): Promise<number> {
   const json = argv.includes('--json')
   const sarif = argv.includes('--sarif')
-  const args = argv.filter((a) => a !== '--json' && a !== '--sarif' && a !== '--no-cache')
+  const confirm = argv.includes('--confirm')
+  const args = argv.filter((a) => a !== '--json' && a !== '--sarif' && a !== '--no-cache' && a !== '--confirm')
   if (args.some((a) => a === '-h' || a === '--help')) {
-    console.log('usage: action-dependency-audit [DIR] [--json | --sarif] [--no-cache]   (DIR: a repository; default: the current directory)')
+    console.log('usage: action-dependency-audit [DIR] [--json | --sarif] [--confirm] [--no-cache]   (DIR: a repository; default: the current directory)')
     return 0
   }
   const dir = join(args[0] ?? '.', '.github', 'workflows')
@@ -30,7 +32,9 @@ async function main (argv: string[]): Promise<number> {
   const cacheDir = join(process.env.XDG_CACHE_HOME ?? join(homedir(), '.cache'), 'action-dependency-audit')
   const fetch = argv.includes('--no-cache') ? undefined : cachedFetcher(globalThis.fetch as unknown as Fetcher, cacheDir)
   const root = args[0] ?? '.'
-  const result = await auditWorkflows(files.map((f) => ({ path: relative(root, f), text: readFileSync(f, 'utf8') })), { token, ...(fetch ? { fetch } : {}) })
+  const result = await auditWorkflows(files.map((f) => ({ path: relative(root, f), text: readFileSync(f, 'utf8') })), {
+    token, ...(fetch ? { fetch } : {}), ...(confirm ? { confirm: cachedBytes(argv.includes('--no-cache') ? null : join(cacheDir, 'tarballs')) } : {})
+  })
   if (sarif) {
     console.log(JSON.stringify(toSarif(result), null, 1))
   } else if (json) {
@@ -41,7 +45,10 @@ async function main (argv: string[]): Promise<number> {
       const found = result.findings.filter((f) => f.action === a.action)
       const status = a.note ?? (a.kind !== 'node' ? a.kind : `${a.dependencies} production dependencies, ${found.length} with advisories`)
       console.log(`${a.action} (${a.commit?.slice(0, 12) ?? '?'}): ${status}`)
-      for (const f of found) console.log(`  ${f.package}@${f.version}: ${f.advisories.join(', ')}${f.via.length ? ` (via ${f.via.join(' > ')})` : ''}`)
+      for (const f of found) {
+        const where = f.inBundle === true ? ' [in the bundle]' : f.inBundle === false ? ' [not found in the bundle]' : ''
+        console.log(`  ${f.package}@${f.version}${where}: ${f.advisories.join(', ')}${f.via.length ? ` (via ${f.via.join(' > ')})` : ''}`)
+      }
     }
     console.log(`${result.actions.length} actions; ${new Set(result.findings.map((f) => f.action)).size} bundle dependencies with advisories (${result.findings.length} packages).`)
   }

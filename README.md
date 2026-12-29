@@ -33,9 +33,11 @@ them: `docker/login-action` v4.8.0 has 150 production dependencies, 5 of them
 with OSV advisories; and pnpm lockfiles, versions 6 to 9: `pnpm/action-setup`
 v6.1.1 has 82, 12 with advisories). Files at commits are cached (ref lookups
 for an hour). `--sarif` writes SARIF 2.1.0 for code scanning, each result at
-the workflow line whose `uses:` brings the package in. Not yet: checking per
-package that the committed bundle contains it (see the measurement in
-docs/why.md).
+the workflow line whose `uses:` brings the package in. `--confirm` checks
+for each package with advisories whether the action's committed bundle
+contains it (its distinctive string literals, from the npm tarball at the
+locked version; see the measurement in docs/why.md): actions/checkout
+v7.0.1's undici 6.27.0 and semver 7.8.4, for example, are in its bundle.
 
 Why, who needs it, and what exists today: [docs/why.md](docs/why.md).
 

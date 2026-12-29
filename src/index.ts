@@ -1,5 +1,6 @@
 // @rootweave/action-dependency-audit: the npm dependencies bundled into the GitHub Actions a workflow uses, and their
 // known vulnerabilities. Not released yet; see README.md.
+import { type BytesFetcher, inBundle, literals, untar } from './confirm.js'
 import { pnpmProductionDependencies } from './pnpm.js'
 import { yarnProductionDependencies } from './yarn.js'
 
@@ -76,6 +77,8 @@ export interface Finding {
   package: string
   version: string
   advisories: string[]
+  /** With `confirm`: whether the action's committed bundle contains the package (null: no way to tell). */
+  inBundle?: boolean | null
 }
 
 export interface ActionResult { action: string, commit: string | null, kind: string, lockfile: string | null, dependencies: number, note?: string }
@@ -83,7 +86,7 @@ export interface ActionResult { action: string, commit: string | null, kind: str
 export interface AuditResult { actions: ActionResult[], findings: Finding[], warnings: string[] }
 
 /** Audits the actions that the given workflow texts use. `token`: a GitHub token for the API (rate limits). */
-export async function auditWorkflows (workflows: Array<string | { path: string, text: string }>, options: { fetch?: Fetcher, token?: string, maxDepth?: number } = {}): Promise<AuditResult> {
+export async function auditWorkflows (workflows: Array<string | { path: string, text: string }>, options: { fetch?: Fetcher, token?: string, maxDepth?: number, confirm?: BytesFetcher } = {}): Promise<AuditResult> {
   const fetcher: Fetcher = options.fetch ?? (globalThis.fetch as unknown as Fetcher)
   const headers: Record<string, string> = { 'user-agent': 'action-dependency-audit', accept: 'application/vnd.github+json', ...(options.token ? { authorization: `Bearer ${options.token}` } : {}) }
   const result: AuditResult = { actions: [], findings: [], warnings: [] }
@@ -93,6 +96,8 @@ export async function auditWorkflows (workflows: Array<string | { path: string, 
     return usesWithLines(text).map(({ uses, line }) => ({ uses, via: [], origin: path === null ? null : { file: path, line } }))
   })
   const deps: Array<{ via: string[], origin: Origin | null, action: string, commit: string, name: string, version: string }> = []
+  // The bundle files of each node action (for confirm): action -> [raw URL of each main/pre/post file].
+  const bundles = new Map<string, string[]>()
   while (pending.length > 0) {
     const { uses, via, origin } = pending.shift() as { uses: string, via: string[], origin: Origin | null }
     const ref = parseUses(uses)
@@ -144,6 +149,7 @@ export async function auditWorkflows (workflows: Array<string | { path: string, 
       continue
     }
     result.actions.push({ action: label, commit, kind, lockfile, dependencies: locked.length })
+    bundles.set(label, [...ymlText.matchAll(/^\s*(?:main|pre|post):\s*['"]?([^'"\s#]+)/gm)].map((m) => raw(`${dir}${(m[1] as string).replace(/^\.\//, '')}`)))
     for (const d of locked) deps.push({ via, origin, action: label, commit, name: d.name, version: d.version })
   }
   // OSV, 500 queries per request.
@@ -157,5 +163,37 @@ export async function auditWorkflows (workflows: Array<string | { path: string, 
       if (d !== undefined && (r.vulns ?? []).length > 0) result.findings.push({ origin: d.origin, via: d.via, action: d.action, commit: d.commit, package: d.name, version: d.version, advisories: (r.vulns ?? []).map((v) => v.id) })
     })
   }
+  if (options.confirm !== undefined) await confirmFindings(result, bundles, fetcher, options.confirm)
   return result
+}
+
+async function confirmFindings (result: AuditResult, bundles: Map<string, string[]>, fetcher: Fetcher, bytes: BytesFetcher): Promise<void> {
+  const bundleText = new Map<string, string>()
+  const lits = new Map<string, Set<string> | null>()
+  for (const f of result.findings) {
+    if (!bundleText.has(f.action)) {
+      let text = ''
+      for (const url of bundles.get(f.action) ?? []) {
+        const res = await fetcher(url)
+        if (res.status === 200) text += await res.text()
+      }
+      bundleText.set(f.action, text)
+    }
+    const key = `${f.package}@${f.version}`
+    if (!lits.has(key)) {
+      let found: Set<string> | null = null
+      try {
+        const meta = await fetcher(`https://registry.npmjs.org/${f.package.replace('/', '%2F')}/${encodeURIComponent(f.version)}`)
+        const tarball = meta.status === 200 ? (JSON.parse(await meta.text()) as { dist?: { tarball?: unknown } }).dist?.tarball : undefined
+        const tgz = typeof tarball === 'string' && tarball.startsWith('https://registry.npmjs.org/') ? await bytes(tarball) : null
+        if (tgz !== null) found = literals(untar(tgz))
+      } catch (e) {
+        result.warnings.push(`${key}: package not read (${e instanceof Error ? e.message : String(e)})`)
+      }
+      lits.set(key, found)
+    }
+    const l = lits.get(key)
+    const bundle = bundleText.get(f.action) ?? ''
+    f.inBundle = l === null || l === undefined || bundle === '' ? null : inBundle(bundle, l)
+  }
 }

@@ -8,7 +8,8 @@ import type { Fetcher } from './index.js'
 export function cachedFetcher (fetcher: Fetcher, dir: string, ttlMs = 3600_000): Fetcher {
   mkdirSync(dir, { recursive: true })
   return async (url, init) => {
-    const immutable = /^https:\/\/raw\.githubusercontent\.com\/[^/]+\/[^/]+\/[0-9a-f]{40}\//.test(url)
+    // Files at a commit, and npm package versions' metadata, do not change.
+    const immutable = /^https:\/\/raw\.githubusercontent\.com\/[^/]+\/[^/]+\/[0-9a-f]{40}\//.test(url) || /^https:\/\/registry\.npmjs\.org\/[^/]+\/\d[^/]*$/.test(url)
     const api = url.startsWith('https://api.github.com/')
     if ((init?.method ?? 'GET') !== 'GET' || (!immutable && !api)) return await fetcher(url, init)
     const file = join(dir, createHash('sha256').update(url).digest('hex'))
