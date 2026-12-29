@@ -55,13 +55,56 @@ export function actionKind (actionYml: string): 'node' | 'composite' | 'docker' 
  * ("packages"; aliases by their `name`; `devOptional` kept, since a production install keeps optional packages), and
  * lockfileVersion 1 (the nested "dependencies" tree, without `dev: true` entries). Null if not a lockfile.
  */
-export function lockedProductionDependencies (lockText: string): Array<{ name: string, version: string }> | null {
+export function lockedProductionDependencies (lockText: string, workspace = ''): Array<{ name: string, version: string }> | null {
   let lock: unknown
   try { lock = JSON.parse(lockText) } catch { return null }
   if (typeof lock !== 'object' || lock === null) return null
   const out = new Map<string, { name: string, version: string }>()
   const add = (name: string, version: string): void => { if (/^\d/.test(version)) out.set(`${name}@${version}`, { name, version }) }
   const packages = (lock as { packages?: unknown }).packages
+  const start = typeof packages === 'object' && packages !== null ? (packages as Record<string, unknown>)[workspace] ?? (packages as Record<string, unknown>)[''] : undefined
+  const listsDeps = (e: unknown): boolean => typeof e === 'object' && e !== null && ['dependencies', 'optionalDependencies'].some((k) => typeof (e as Record<string, unknown>)[k] === 'object')
+  if (listsDeps(start)) {
+    // The production closure from the package (the action's workspace, or the root): its dependencies and
+    // optionalDependencies, resolved as Node resolves them (nested node_modules first, then up to the root).
+    const pk = packages as Record<string, { version?: unknown, name?: unknown, link?: unknown, resolved?: unknown, dependencies?: unknown, optionalDependencies?: unknown }>
+    const startPath = pk[workspace] !== undefined ? workspace : ''
+    const resolve = (name: string, from: string): string | null => {
+      let base = from
+      for (let guard = 0; guard < 100; guard++) {
+        const candidate = base === '' ? `node_modules/${name}` : `${base}/node_modules/${name}`
+        if (pk[candidate] !== undefined) return candidate
+        if (base === '') return null
+        const i = base.lastIndexOf('/node_modules/')
+        base = i >= 0 ? base.slice(0, i) : ''
+      }
+      return null
+    }
+    const seen = new Set<string>()
+    const stack: Array<[string, string]> = []
+    const push = (from: string): void => {
+      const e = pk[from]
+      for (const field of ['dependencies', 'optionalDependencies'] as const) {
+        const deps = e?.[field]
+        if (typeof deps === 'object' && deps !== null) for (const n of Object.keys(deps)) stack.push([n, from])
+      }
+    }
+    push(startPath)
+    while (stack.length > 0) {
+      const [name, from] = stack.pop() as [string, string]
+      let path = resolve(name, from)
+      if (path === null) continue
+      const link = pk[path]
+      if (link?.link === true && typeof link.resolved === 'string') path = link.resolved
+      if (seen.has(path)) continue
+      seen.add(path)
+      const e = pk[path]
+      if (e === undefined) continue
+      if (typeof e.version === 'string') add(typeof e.name === 'string' && path.includes('node_modules/') ? e.name : name, e.version)
+      push(path)
+    }
+    return [...out.values()].sort((a, b) => (a.name < b.name ? -1 : a.name > b.name ? 1 : a.version < b.version ? -1 : 1))
+  }
   if (typeof packages === 'object' && packages !== null) {
     for (const [key, value] of Object.entries(packages as Record<string, unknown>)) {
       if (!key.includes('node_modules/') || typeof value !== 'object' || value === null) continue
@@ -176,9 +219,17 @@ export async function auditWorkflows (workflows: Array<string | { path: string, 
     let locked: Array<{ name: string, version: string }> | null = null
     for (const base of [...new Set([dir, ''])]) {
       const npm = await fetcher(raw(`${base}package-lock.json`))
-      if (npm.status === 200) { lockfile = `${base}package-lock.json`; locked = lockedProductionDependencies(await npm.text()); break }
+      if (npm.status === 200) { lockfile = `${base}package-lock.json`; locked = lockedProductionDependencies(await npm.text(), base === '' ? dir.replace(/\/$/, '') : ''); break }
       const pnpm = await fetcher(raw(`${base}pnpm-lock.yaml`))
-      if (pnpm.status === 200) { lockfile = `${base}pnpm-lock.yaml`; locked = pnpmProductionDependencies(await pnpm.text()); break }
+      if (pnpm.status === 200) {
+        lockfile = `${base}pnpm-lock.yaml`
+        const text = await pnpm.text()
+        // A subdirectory action with the root's lockfile: its importer, if it has one, else the root's.
+        const importer = base === '' && dir !== '' ? dir.replace(/\/$/, '') : '.'
+        locked = pnpmProductionDependencies(text, importer)
+        if (locked !== null && locked.length === 0 && importer !== '.') locked = pnpmProductionDependencies(text, '.')
+        break
+      }
       const yarn = await fetcher(raw(`${base}yarn.lock`))
       if (yarn.status === 200) {
         lockfile = `${base}yarn.lock`

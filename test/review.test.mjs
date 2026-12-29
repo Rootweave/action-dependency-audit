@@ -49,3 +49,26 @@ test('parseUses rejects path traversal; confirm needs a tenth of the literals', 
   assert.equal(inBundle('distinctive literal number 1 of the package distinctive literal number 2 of the package', lits), false)
   assert.equal(inBundle([...lits].slice(0, 60).join(' '), lits), true)
 })
+
+test('npm lockfiles: production closure from the package (workspace or root), nested resolution, links', () => {
+  const lock = JSON.stringify({
+    lockfileVersion: 3,
+    packages: {
+      '': { dependencies: { a: '^1' }, devDependencies: { jest: '^29' } },
+      'node_modules/a': { version: '1.0.0', dependencies: { b: '^2' } },
+      'node_modules/a/node_modules/b': { version: '2.5.0' },
+      'node_modules/b': { version: '1.0.0' },
+      'node_modules/jest': { version: '29.0.0', dev: true },
+      'node_modules/unused-but-not-dev': { version: '9.9.9' },
+      'packages/action-x': { dependencies: { c: '^3', wslib: '*' } },
+      'node_modules/c': { version: '3.1.0' },
+      'node_modules/wslib': { link: true, resolved: 'packages/wslib' },
+      'packages/wslib': { dependencies: { d: '^4' } },
+      'node_modules/d': { version: '4.0.0' }
+    }
+  })
+  // Root: a and the b nested under it (not the hoisted b 1.0.0, not jest, not unreferenced packages).
+  assert.deepEqual(lockedProductionDependencies(lock), [{ name: 'a', version: '1.0.0' }, { name: 'b', version: '2.5.0' }])
+  // A workspace action: its own dependencies, through a workspace link.
+  assert.deepEqual(lockedProductionDependencies(lock, 'packages/action-x'), [{ name: 'c', version: '3.1.0' }, { name: 'd', version: '4.0.0' }])
+})

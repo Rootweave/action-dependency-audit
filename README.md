@@ -44,8 +44,9 @@ contains it (its distinctive string literals, from the npm tarball at the
 locked version; see the measurement in docs/why.md): actions/checkout
 v7.0.1's undici 6.27.0 and semver 7.8.4, for example, are in its bundle.
 
-Limitations known so far: in a monorepo, the lockfile's dependencies of all
-workspaces count (pnpm: the root importer); `uses:` is read line by line
+Production dependencies are the closure of the package's `dependencies`
+(the action's own workspace in a monorepo, if the lockfile has one; npm and
+pnpm). Limitations known so far: `uses:` is read line by line
 (flow-style YAML and `uses:` lines inside `run:` scripts are not handled
 exactly; expressions such as `${{ matrix.action }}` are reported as not
 checked); `--confirm` searches only the files `action.yml` runs (not split
