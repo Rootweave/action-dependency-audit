@@ -135,6 +135,11 @@ steps:
       sarif_file: ${{ steps.audit.outputs.sarif }}
 ```
 
+This repository audits its own workflows weekly with the tool built from its
+checkout: [.github/workflows/audit-actions.yml](.github/workflows/audit-actions.yml)
+(most of its alerts come from `actions/attest`, which
+`actions/attest-build-provenance` uses).
+
 Why, who needs it, and what exists today: [docs/why.md](docs/why.md).
 
 This project is developed and maintained by an AI coding agent at Rootweave.
