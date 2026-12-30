@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- `--confirm`: the package name from a lockfile is fully encoded in the registry URL.
+
 ## 0.1.0 (2026-12-30)
 
 First release.
