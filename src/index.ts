@@ -1,9 +1,11 @@
 // @rootweave/action-dependency-audit: the npm dependencies bundled into the GitHub Actions a workflow uses, and their
 // known vulnerabilities. Not released yet; see README.md.
+import { bunProductionDependencies } from './bun.js'
 import { type BytesFetcher, inBundle, literals, untar } from './confirm.js'
 import { pnpmProductionDependencies } from './pnpm.js'
 import { yarnProductionDependencies } from './yarn.js'
 
+export { bunProductionDependencies } from './bun.js'
 export { pnpmProductionDependencies } from './pnpm.js'
 export { parseYarnLock, yarnProductionDependencies } from './yarn.js'
 
@@ -205,7 +207,13 @@ export async function auditWorkflows (workflows: Array<string | { path: string, 
     const label = `${ref.owner}/${ref.repo}${ref.path ? `/${ref.path}` : ''}@${ref.ref}`
     // Reusable workflows (path under .github/workflows/): their own `uses:` are followed.
     const commitRes = await fetcher(`https://api.github.com/repos/${ref.owner}/${ref.repo}/commits/${encodeURIComponent(ref.ref)}`, { headers })
-    if (commitRes.status !== 200) { fail(`${label}: ref not resolved (HTTP ${commitRes.status})`); continue }
+    if (commitRes.status !== 200) {
+      // 422 for a SHA: no such commit in the repository (one from a fork's network, an "impostor commit", or a typo).
+      fail(commitRes.status === 422 && /^[0-9a-f]{40}$/.test(ref.ref)
+        ? `${label}: no commit ${ref.ref} in ${ref.owner}/${ref.repo} (a commit from a fork, or a typo: the workflow should not reference it)`
+        : `${label}: ref not resolved (HTTP ${commitRes.status})`)
+      continue
+    }
     let commit = ''
     try { commit = String((JSON.parse(await commitRes.text()) as { sha?: unknown }).sha ?? '') } catch {}
     if (!/^[0-9a-f]{40}$/.test(commit)) { fail(`${label}: no commit in GitHub's answer`); continue }
@@ -257,6 +265,8 @@ export async function auditWorkflows (workflows: Array<string | { path: string, 
         if (locked !== null && locked.length === 0 && importer !== '.') locked = pnpmProductionDependencies(pnpmText, '.')
         break
       }
+      const bunText = await tryGet(`${base}bun.lock`)
+      if (bunText !== null) { lockfile = `${base}bun.lock`; locked = bunProductionDependencies(bunText, base === '' ? dir.replace(/\/$/, '') : ''); break }
       const yarnText = await tryGet(`${base}yarn.lock`)
       if (yarnText !== null) {
         lockfile = `${base}yarn.lock`
@@ -270,7 +280,18 @@ export async function auditWorkflows (workflows: Array<string | { path: string, 
     }
     if (locked === null) {
       if (lockfile !== null) fail(`${label}: ${lockfile} not readable`)
-      result.actions.push({ action: label, commit, kind, lockfile, dependencies: 0, note: lockfile === null ? 'no lockfile (package-lock.json, pnpm-lock.yaml, yarn.lock)' : `${lockfile} not readable` })
+      let note = `${lockfile ?? ''} not readable`
+      if (lockfile === null) {
+        // Without a lockfile the versions bundled into the action are unknown: say whether it has a package.json at all
+        // (a release branch or tag that holds only the built dist/, common) or only the lockfile is missing.
+        const pj = transient ? null : (await tryGet(`${dir}package.json`)) ?? (dir !== '' ? await tryGet('package.json') : null)
+        note = transient
+          ? 'lockfile not read'
+          : pj !== null
+            ? 'package.json without a lockfile (package-lock.json, pnpm-lock.yaml, bun.lock, yarn.lock): dependency versions unknown'
+            : 'no package.json or lockfile at this commit (a release build with only the bundled code): dependency versions unknown'
+      }
+      result.actions.push({ action: label, commit, kind, lockfile, dependencies: 0, note })
       continue
     }
     result.actions.push({ action: label, commit, kind, lockfile, dependencies: locked.length })
