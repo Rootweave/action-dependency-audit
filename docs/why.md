@@ -51,13 +51,17 @@ main/pre/post files)? "Present" = at least two found (or all, if it has fewer).
 So the lockfile's production dependencies are, with few exceptions, what the bundle contains (the packages with
 advisories above are present); the tool can confirm presence per package with the same fingerprints.
 
-## Measured with the tool (2026-12-29, docs/measurements/top25-tool-2026-12-29.json)
+## Measured with the tool (2026-12-30, docs/measurements/top25-tool-2026-12-30.json)
 
 The latest release tag of the same 25 actions, with `--confirm`: 24 JavaScript actions, all with a lockfile (18
-package-lock.json, 5 yarn.lock, 1 pnpm-lock.yaml; codecov's is a composite action, which uses actions/github-script at
-a pinned commit); 19 bundle production dependencies with OSV advisories, and in each of the 19 at least one of those
-packages is confirmed in the committed bundle. 119 packages with advisories: 84 found in the bundles, 20 not found,
-15 without distinctive strings.
+package-lock.json, 5 yarn.lock, 1 pnpm-lock.yaml), and the actions/github-script commit that codecov's composite
+action pins (package-lock.json); 20 of the 24 bundle production dependencies with OSV advisories, and in 19 of those
+20 at least one of the packages is confirmed in the committed bundle (softprops/action-gh-release: its one package was
+not found). 171 packages with advisories: 104 found in the bundles, 37 not found, 30 without distinctive strings.
+
+The run of 2026-12-29 (top25-tool-2026-12-29.json: 19 actions, 119 packages) undercounted: the yarn Berry parser
+missed entries whose header lists several descriptors (docker/login-action: 150 of 251 production packages found),
+fixed after an independent review on 2026-12-30.
 
 ## Real repositories (2026-12-29)
 

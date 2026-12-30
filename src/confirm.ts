@@ -59,7 +59,21 @@ export function cachedBytes (dir: string | null): BytesFetcher {
     if (file !== null) { try { return new Uint8Array(readFileSync(file)) } catch {} }
     const res = await fetch(url, { headers: { 'user-agent': 'action-dependency-audit' } })
     if (!res.ok) return null
-    const bytes = new Uint8Array(await res.arrayBuffer())
+    // npm tarballs of real packages are far smaller; the registry's answer is not trusted to be.
+    const MAX = 64 * 1024 * 1024
+    if (Number(res.headers.get('content-length') ?? 0) > MAX) { await res.body?.cancel(); return null }
+    const chunks: Uint8Array[] = []
+    let size = 0
+    const reader = res.body?.getReader()
+    for (;;) {
+      if (reader === undefined) break
+      const { done, value } = await reader.read()
+      if (done) break
+      size += value.length
+      if (size > MAX) { await reader.cancel(); return null }
+      chunks.push(value)
+    }
+    const bytes = new Uint8Array(Buffer.concat(chunks))
     if (file !== null && /\.tgz$/.test(url)) writeFileSync(file, bytes)
     return bytes
   }

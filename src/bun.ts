@@ -25,31 +25,70 @@ function relaxed (text: string): string {
   return out
 }
 
-export function bunProductionDependencies (text: string, workspace = ''): Array<{ name: string, version: string }> | null {
-  let lock: { workspaces?: Record<string, { dependencies?: Record<string, string>, optionalDependencies?: Record<string, string> }>, packages?: Record<string, unknown> }
+// "a/@scope/b/c" -> ["a", "@scope/b", "c"]
+function segments (key: string): string[] {
+  const out: string[] = []
+  const parts = key === '' ? [] : key.split('/')
+  for (let i = 0; i < parts.length; i++) {
+    const p = parts[i] as string
+    if (p.startsWith('@') && i + 1 < parts.length) { out.push(`${p}/${parts[i + 1] as string}`); i++ } else out.push(p)
+  }
+  return out
+}
+
+/**
+ * The production dependencies of workspace `workspace` ("" for the root; null if the lockfile has no such workspace).
+ * Workspace packages ("name@workspace:path") are followed into that workspace. Dependencies that the lockfile does not
+ * resolve (other than optional ones) are added to `unresolved`, if given.
+ */
+export function bunProductionDependencies (text: string, workspace = '', unresolved?: string[]): Array<{ name: string, version: string }> | null {
+  type Deps = Record<string, string>
+  let lock: { workspaces?: Record<string, { dependencies?: Deps, optionalDependencies?: Deps, peerDependencies?: Deps }>, packages?: Record<string, unknown> }
   try { lock = JSON.parse(relaxed(text)) } catch { return null }
-  const ws = lock?.workspaces?.[workspace] ?? lock?.workspaces?.['']
+  const workspaces = lock?.workspaces
   const packages = lock?.packages
-  if (ws === undefined || typeof packages !== 'object' || packages === null) return null
+  if (typeof workspaces !== 'object' || workspaces === null || typeof packages !== 'object' || packages === null) return null
+  if (typeof workspaces[workspace] !== 'object' || workspaces[workspace] === null) return null
   const out = new Map<string, { name: string, version: string }>()
   const seen = new Set<string>()
-  const stack: Array<[string, string]> = Object.keys({ ...(ws.optionalDependencies ?? {}), ...(ws.dependencies ?? {}) }).map((n) => [n, ''])
+  const followed = new Set<string>()
+  // [dependency name, key of the package that needs it ('' for a workspace), optional]
+  const stack: Array<[string, string, boolean]> = []
+  const pushWorkspace = (path: string): void => {
+    if (followed.has(path)) return
+    followed.add(path)
+    const ws = workspaces[path]
+    if (typeof ws !== 'object' || ws === null) { unresolved?.push(`workspace:${path}`); return }
+    for (const [field, optional] of [['peerDependencies', true], ['optionalDependencies', true], ['dependencies', false]] as const) {
+      const deps = ws[field]
+      if (typeof deps === 'object' && deps !== null) for (const d of Object.keys(deps)) stack.push([d, '', optional])
+    }
+  }
+  pushWorkspace(workspace)
   while (stack.length > 0) {
-    const [name, parent] = stack.pop() as [string, string]
-    const key = parent !== '' && `${parent}/${name}` in packages ? `${parent}/${name}` : name
+    const [name, parent, optional] = stack.pop() as [string, string, boolean]
+    // Like Node's resolution: "a/b/name", then "a/name", then "name" (keys are package names joined by "/").
+    let key: string | null = null
+    const segs = segments(parent)
+    for (let n = segs.length; n >= 0 && key === null; n--) {
+      const candidate = [...segs.slice(0, n), name].join('/')
+      if (candidate in packages) key = candidate
+    }
+    if (key === null) { if (!optional) unresolved?.push(parent === '' ? name : `${parent} > ${name}`); continue }
     if (seen.has(key)) continue
     seen.add(key)
     const entry = packages[key]
-    if (!Array.isArray(entry) || typeof entry[0] !== 'string') continue
+    if (!Array.isArray(entry) || typeof entry[0] !== 'string') { unresolved?.push(key); continue }
     const at = entry[0].lastIndexOf('@')
-    if (at <= 0) continue
+    if (at <= 0) { unresolved?.push(key); continue }
     const [pkgName, version] = [entry[0].slice(0, at), entry[0].slice(at + 1)]
-    // Workspace and file/link entries ("name@workspace:..."): the repository's own code.
+    if (version.startsWith('workspace:')) { pushWorkspace(version.slice('workspace:'.length)); continue }
+    // file:, link:, git and tarball entries: not registry versions.
     if (/^\d/.test(version)) out.set(`${pkgName}@${version}`, { name: pkgName, version })
     const meta = entry.find((x): x is Record<string, unknown> => typeof x === 'object' && x !== null && !Array.isArray(x))
-    for (const field of ['dependencies', 'optionalDependencies', 'peerDependencies']) {
+    for (const [field, opt] of [['dependencies', false], ['optionalDependencies', true], ['peerDependencies', true]] as const) {
       const deps = meta?.[field]
-      if (typeof deps === 'object' && deps !== null) for (const d of Object.keys(deps)) stack.push([d, key])
+      if (typeof deps === 'object' && deps !== null) for (const d of Object.keys(deps)) stack.push([d, key, opt])
     }
   }
   return [...out.values()].sort((a, b) => (a.name < b.name ? -1 : a.name > b.name ? 1 : a.version < b.version ? -1 : 1))

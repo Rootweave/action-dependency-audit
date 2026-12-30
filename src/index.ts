@@ -16,7 +16,8 @@ export function parseUses (uses: string): ActionRef | null {
   const m = /^([A-Za-z0-9-]+)\/([A-Za-z0-9._-]+)((?:\/[^@\s]+)?)@([^\s@]+)$/.exec(uses.trim())
   if (m === null) return null
   const path = (m[3] as string).replace(/^\//, '')
-  if (path.split('/').some((x) => x === '..' || x === '.')) return null
+  // No traversal, also not percent-encoded or with backslashes (URLs normalize them).
+  if (/[%\\]/.test(path) || path.split('/').some((x) => x === '..' || x === '.')) return null
   return { owner: m[1] as string, repo: m[2] as string, path, ref: m[4] as string }
 }
 
@@ -57,9 +58,11 @@ export function actionKind (actionYml: string): 'node' | 'composite' | 'docker' 
 /**
  * The production dependencies (name, version) in a package-lock.json or npm-shrinkwrap.json: lockfileVersion 2 and 3
  * ("packages"; aliases by their `name`; `devOptional` kept, since a production install keeps optional packages), and
- * lockfileVersion 1 (the nested "dependencies" tree, without `dev: true` entries). Null if not a lockfile.
+ * lockfileVersion 1 (the nested "dependencies" tree, without `dev: true` entries). Null if not a lockfile, or if
+ * `workspace` is given and the lockfile has no such package. Dependencies that the lockfile does not resolve (other
+ * than optional and peer dependencies) are added to `unresolved`, if given.
  */
-export function lockedProductionDependencies (lockText: string, workspace = ''): Array<{ name: string, version: string }> | null {
+export function lockedProductionDependencies (lockText: string, workspace = '', unresolved?: string[]): Array<{ name: string, version: string }> | null {
   let lock: unknown
   try { lock = JSON.parse(lockText) } catch { return null }
   if (typeof lock !== 'object' || lock === null) return null
@@ -67,6 +70,7 @@ export function lockedProductionDependencies (lockText: string, workspace = ''):
   const add = (name: string, version: string): void => { if (/^\d/.test(version)) out.set(`${name}@${version}`, { name, version }) }
   const packages = (lock as { packages?: unknown }).packages
   const pkgs = typeof packages === 'object' && packages !== null ? packages as Record<string, unknown> : undefined
+  if (pkgs !== undefined && workspace !== '' && pkgs[workspace] === undefined) return null
   const listsDeps = (e: unknown): boolean => typeof e === 'object' && e !== null && ['dependencies', 'optionalDependencies'].some((k) => typeof (e as Record<string, unknown>)[k] === 'object')
   // The action's workspace, if the lockfile has it (even without dependencies), else the root if it lists some.
   if (pkgs !== undefined && ((workspace !== '' && pkgs[workspace] !== undefined) || listsDeps(pkgs['']))) {
@@ -86,20 +90,20 @@ export function lockedProductionDependencies (lockText: string, workspace = ''):
       return null
     }
     const seen = new Set<string>()
-    const stack: Array<[string, string]> = []
+    const stack: Array<[string, string, boolean]> = []
     const push = (from: string): void => {
       const e = pk[from]
       // Peers too: npm installs them, and a bundler includes what is required.
       for (const field of ['dependencies', 'optionalDependencies', 'peerDependencies'] as const) {
         const deps = e?.[field]
-        if (typeof deps === 'object' && deps !== null) for (const n of Object.keys(deps)) stack.push([n, from])
+        if (typeof deps === 'object' && deps !== null) for (const n of Object.keys(deps)) stack.push([n, from, field !== 'dependencies'])
       }
     }
     push(startPath)
     while (stack.length > 0) {
-      const [name, from] = stack.pop() as [string, string]
+      const [name, from, optional] = stack.pop() as [string, string, boolean]
       let path = resolve(name, from)
-      if (path === null) continue
+      if (path === null) { if (!optional) unresolved?.push(from === '' ? name : `${from} > ${name}`); continue }
       const link = pk[path]
       if (link?.link === true && typeof link.resolved === 'string') path = link.resolved
       if (seen.has(path)) continue
@@ -169,6 +173,11 @@ export interface AuditResult {
   actions: ActionResult[]
   findings: Finding[]
   warnings: string[]
+  /**
+   * What the tool cannot check by design (not an error): Docker actions, JavaScript actions without a lockfile,
+   * `uses:` with expressions, local actions of other repositories. Their dependencies are unknown.
+   */
+  unchecked: Array<{ action: string, reason: string }>
   /** Something could not be checked (a ref, a lockfile, OSV): the result is incomplete. */
   incomplete: boolean
 }
@@ -177,25 +186,45 @@ export interface AuditResult {
 export async function auditWorkflows (workflows: Array<string | { path: string, text: string }>, options: { fetch?: Fetcher, token?: string, maxDepth?: number, confirm?: BytesFetcher } = {}): Promise<AuditResult> {
   const fetcher: Fetcher = options.fetch ?? (globalThis.fetch as unknown as Fetcher)
   const headers: Record<string, string> = { 'user-agent': 'action-dependency-audit', accept: 'application/vnd.github+json', ...(options.token ? { authorization: `Bearer ${options.token}` } : {}) }
-  const result: AuditResult = { actions: [], findings: [], warnings: [], incomplete: false }
+  const result: AuditResult = { actions: [], findings: [], warnings: [], unchecked: [], incomplete: false }
   const fail = (message: string): void => { result.warnings.push(message); result.incomplete = true }
+  const skip = (action: string, reason: string): void => { result.unchecked.push({ action, reason }) }
   // Each action once; every workflow line that uses it is an origin of its findings.
   const seen = new Map<string, Origin[]>()
   const maxActions = 1000
   // Each pending item carries the origins of the chain that reaches it (an array shared with the parent, so origins
   // added to a parent later reach its children's findings too).
-  const pending: Array<{ uses: string, via: string[], origins: Origin[] }> = workflows.flatMap((w) => {
+  // `self`: the repository and commit whose file the uses: is in (null for the workflows given), for `$/path`.
+  type Self = { owner: string, repo: string, commit: string } | null
+  const pending: Array<{ uses: string, via: string[], origins: Origin[], self: Self }> = workflows.flatMap((w) => {
     const { path, text } = typeof w === 'string' ? { path: null, text: w } : w
-    return usesWithLines(text).map(({ uses, line }) => ({ uses, via: [], origins: path === null ? [] : [{ file: path, line }] }))
+    return usesWithLines(text).map(({ uses, line }) => ({ uses, via: [], origins: path === null ? [] : [{ file: path, line }], self: null }))
   })
   const deps: Array<{ via: string[], origins: Origin[], action: string, commit: string, name: string, version: string }> = []
   // The bundle files of each node action (for confirm): action -> [raw URL of each main/pre/post file].
   const bundles = new Map<string, string[]>()
-  while (pending.length > 0) {
-    const { uses, via, origins: from } = pending.shift() as { uses: string, via: string[], origins: Origin[] }
-    if (/\$\{\{/.test(uses)) { result.warnings.push(`${uses}: an expression, not checked`); continue }
+  for (let next = 0; next < pending.length; next++) {
+    const item = pending[next] as (typeof pending)[number]
+    const { via, origins: from } = item
+    let uses = item.uses
+    // "$/path": the repository of the file it is in, at the commit that runs (GitHub, since July 2026). In the
+    // workflows given, that is the repository itself (read by the CLI from the checkout, like ./path).
+    // A reusable workflow called as ./.github/workflows/x.yml is in the repository of the calling file, at the same
+    // commit (unlike a ./path step action, which is in the checkout).
+    if (uses.startsWith('$/') || (item.self !== null && /^\.\/\.github\/workflows\/[^/]+\.ya?ml$/.test(uses))) {
+      if (item.self === null) continue
+      uses = `${item.self.owner}/${item.self.repo}/${uses.replace(/^\$?\.?\//, '').replace(/\/+$/, '')}@${item.self.commit}`
+    }
+    if (/\$\{\{/.test(uses)) { skip(uses, 'an expression: the action is known only when the workflow runs'); continue }
+    if (uses.startsWith('docker://')) { skip(uses, 'a Docker image: not checked'); continue }
+    if (uses.startsWith('./') || uses === '.') {
+      // The repository's own actions are read by the CLI (from the checkout); in another repository's composite
+      // action or reusable workflow, ./path is the calling repository's checkout, unknown here.
+      if (via.length > 0) skip(`${uses} (in ${via[via.length - 1] as string})`, 'a local action of the calling repository: not checked')
+      continue
+    }
     const ref = parseUses(uses)
-    if (ref === null) continue
+    if (ref === null) { fail(`uses: ${JSON.stringify(uses.slice(0, 200))} not understood (YAML anchors and multi-line values are not supported): not checked`); continue }
     const known = seen.get(uses)
     if (known !== undefined) {
       for (const o of from) if (!known.some((k) => k.file === o.file && k.line === o.line)) known.push(o)
@@ -222,7 +251,7 @@ export async function auditWorkflows (workflows: Array<string | { path: string, 
       const wf = await fetcher(raw(ref.path))
       if (wf.status !== 200) fail(`${label}: workflow not read (HTTP ${wf.status})`)
       else if (via.length >= (options.maxDepth ?? 5)) fail(`${label}: nested deeper than ${options.maxDepth ?? 5} levels, not followed`)
-      else pending.push(...usesIn(await wf.text()).map((u) => ({ uses: u, via: [...via, label], origins })))
+      else pending.push(...usesIn(await wf.text()).map((u) => ({ uses: u, via: [...via, label], origins, self: { owner: ref.owner, repo: ref.repo, commit } })))
       result.actions.push({ action: label, commit, kind: 'reusable workflow', lockfile: null, dependencies: 0 })
       continue
     }
@@ -230,7 +259,9 @@ export async function auditWorkflows (workflows: Array<string | { path: string, 
     let yml = await fetcher(raw(`${dir}action.yml`))
     if (yml.status === 404) yml = await fetcher(raw(`${dir}action.yaml`))
     if (yml.status !== 200) {
-      if (yml.status !== 404) fail(`${label}: action.yml not read (HTTP ${yml.status})`)
+      // A resolved commit without action.yml: a private repository (raw files are read without the token) or a wrong
+      // path. Either way, not checked.
+      fail(`${label}: action.yml not read (HTTP ${yml.status}${yml.status === 404 ? ': a private repository, or no action at this path' : ''})`)
       result.actions.push({ action: label, commit, kind: 'unknown', lockfile: null, dependencies: 0, note: yml.status === 404 ? 'no action.yml' : `action.yml not read (HTTP ${yml.status})` })
       continue
     }
@@ -238,11 +269,16 @@ export async function auditWorkflows (workflows: Array<string | { path: string, 
     const kind = actionKind(ymlText)
     if (kind === 'composite') {
       if (via.length >= (options.maxDepth ?? 5)) fail(`${label}: nested deeper than ${options.maxDepth ?? 5} levels, not followed`)
-      else pending.push(...usesIn(ymlText).map((u) => ({ uses: u, via: [...via, label], origins })))
+      else pending.push(...usesIn(ymlText).map((u) => ({ uses: u, via: [...via, label], origins, self: { owner: ref.owner, repo: ref.repo, commit } })))
       result.actions.push({ action: label, commit, kind, lockfile: null, dependencies: 0 })
       continue
     }
-    if (kind !== 'node') { result.actions.push({ action: label, commit, kind, lockfile: null, dependencies: 0, note: kind === 'docker' ? 'Docker action: its image is not checked' : undefined }); continue }
+    if (kind !== 'node') {
+      const note = kind === 'docker' ? 'Docker action: its image is not checked' : 'runs.using not recognized: not checked'
+      skip(label, note)
+      result.actions.push({ action: label, commit, kind, lockfile: null, dependencies: 0, note })
+      continue
+    }
     // The lockfile next to action.yml, else at the repository root.
     let lockfile: string | null = null
     let locked: Array<{ name: string, version: string }> | null = null
@@ -253,47 +289,57 @@ export async function auditWorkflows (workflows: Array<string | { path: string, 
       if (res.status !== 404) { transient = true; fail(`${label}: ${p} not read (HTTP ${res.status})`) }
       return null
     }
+    const unresolved: string[] = []
+    let note: string | null = null
+    // A lockfile at the root for an action in a subdirectory: the action's workspace in it; if it has none, the
+    // root's dependencies (one package that builds several actions), unless the action has a package.json of its own.
+    const scoped = async (file: string, ws: string, root: string, read: (w: string) => Array<{ name: string, version: string }> | null): Promise<Array<{ name: string, version: string }> | null> => {
+      const r = read(ws)
+      if (r !== null || ws === root) return r
+      if (await tryGet(`${dir}package.json`) !== null) { note = `${dir}package.json is not a workspace in ${file}: dependency versions unknown`; return null }
+      return read(root)
+    }
     for (const base of [...new Set([dir, ''])]) {
-      const npmText = await tryGet(`${base}package-lock.json`)
-      if (npmText !== null) { lockfile = `${base}package-lock.json`; locked = lockedProductionDependencies(npmText, base === '' ? dir.replace(/\/$/, '') : ''); break }
-      const pnpmText = await tryGet(`${base}pnpm-lock.yaml`)
-      if (pnpmText !== null) {
-        lockfile = `${base}pnpm-lock.yaml`
-        // A subdirectory action with the root's lockfile: its importer, if it has one, else the root's.
-        const importer = base === '' && dir !== '' ? dir.replace(/\/$/, '') : '.'
-        locked = pnpmProductionDependencies(pnpmText, importer)
-        if (locked !== null && locked.length === 0 && importer !== '.') locked = pnpmProductionDependencies(pnpmText, '.')
-        break
+      const ws = base === '' && dir !== '' ? dir.replace(/\/$/, '') : ''
+      for (const name of ['npm-shrinkwrap.json', 'package-lock.json']) {
+        const text = await tryGet(`${base}${name}`)
+        if (text !== null) { lockfile = `${base}${name}`; locked = await scoped(lockfile, ws, '', (w) => lockedProductionDependencies(text, w, unresolved)); break }
       }
+      if (lockfile !== null || transient) break
+      const pnpmText = await tryGet(`${base}pnpm-lock.yaml`)
+      if (pnpmText !== null) { lockfile = `${base}pnpm-lock.yaml`; locked = await scoped(lockfile, ws === '' ? '.' : ws, '.', (w) => pnpmProductionDependencies(pnpmText, w, unresolved)); break }
       const bunText = await tryGet(`${base}bun.lock`)
-      if (bunText !== null) { lockfile = `${base}bun.lock`; locked = bunProductionDependencies(bunText, base === '' ? dir.replace(/\/$/, '') : ''); break }
+      if (bunText !== null) { lockfile = `${base}bun.lock`; locked = await scoped(lockfile, ws, '', (w) => bunProductionDependencies(bunText, w, unresolved)); break }
+      if (await tryGet(`${base}bun.lockb`) !== null) { lockfile = `${base}bun.lockb`; note = 'bun.lockb (binary lockfile) is not read: dependency versions unknown'; break }
       const yarnText = await tryGet(`${base}yarn.lock`)
       if (yarnText !== null) {
         lockfile = `${base}yarn.lock`
         // The action's own package.json (a workspace), else the lockfile's directory's.
         const pj = (dir !== '' && base === '' ? await tryGet(`${dir}package.json`) : null) ?? await tryGet(`${base}package.json`)
-        locked = pj === null ? null : yarnProductionDependencies(yarnText, pj)
-        if (pj === null) fail(`${label}: ${lockfile} without a package.json`)
+        locked = pj === null ? null : yarnProductionDependencies(yarnText, pj, unresolved)
+        if (pj === null) note = `${lockfile} without a package.json: dependency versions unknown`
         break
       }
       if (transient) break
     }
     if (locked === null) {
-      if (lockfile !== null) fail(`${label}: ${lockfile} not readable`)
-      let note = `${lockfile ?? ''} not readable`
-      if (lockfile === null) {
-        // Without a lockfile the versions bundled into the action are unknown: say whether it has a package.json at all
-        // (a release branch or tag that holds only the built dist/, common) or only the lockfile is missing.
-        const pj = transient ? null : (await tryGet(`${dir}package.json`)) ?? (dir !== '' ? await tryGet('package.json') : null)
-        note = transient
-          ? 'lockfile not read'
-          : pj !== null
-            ? 'package.json without a lockfile (package-lock.json, pnpm-lock.yaml, bun.lock, yarn.lock): dependency versions unknown'
+      if (transient) note = 'lockfile not read'
+      else if (lockfile !== null && note === null) { fail(`${label}: ${lockfile} not readable`); note = `${lockfile} not readable` }
+      else {
+        if (note === null) {
+          // Without a lockfile the versions bundled into the action are unknown: say whether it has a package.json at
+          // all (a release branch or tag that holds only the built dist/, common) or only the lockfile is missing.
+          const pj = (await tryGet(`${dir}package.json`)) ?? (dir !== '' ? await tryGet('package.json') : null)
+          note = pj !== null
+            ? 'package.json without a lockfile (npm-shrinkwrap.json, package-lock.json, pnpm-lock.yaml, bun.lock, yarn.lock): dependency versions unknown'
             : 'no package.json or lockfile at this commit (a release build with only the bundled code): dependency versions unknown'
+        }
+        skip(label, note)
       }
       result.actions.push({ action: label, commit, kind, lockfile, dependencies: 0, note })
       continue
     }
+    if (unresolved.length > 0) fail(`${label}: ${unresolved.length} ${unresolved.length === 1 ? 'dependency is' : 'dependencies are'} not resolved by ${lockfile ?? 'the lockfile'} (${unresolved.slice(0, 3).join(', ')}${unresolved.length > 3 ? ', ...' : ''}): not checked`)
     result.actions.push({ action: label, commit, kind, lockfile, dependencies: locked.length })
     bundles.set(label, [...ymlText.matchAll(/^\s*(?:main|pre|post):\s*['"]?([^'"\s#]+)/gm)].map((m) => raw(`${dir}${(m[1] as string).replace(/^\.\//, '')}`)))
     for (const d of locked) deps.push({ via, origins, action: label, commit, name: d.name, version: d.version })
@@ -302,7 +348,11 @@ export async function auditWorkflows (workflows: Array<string | { path: string, 
   const osv = async (queries: unknown[]): Promise<Array<{ vulns?: Array<{ id: string }>, next_page_token?: string }> | null> => {
     const res = await fetcher('https://api.osv.dev/v1/querybatch', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ queries }) })
     if (res.status !== 200) { fail(`OSV: HTTP ${res.status}`); return null }
-    try { return (JSON.parse(await res.text()) as { results?: Array<{ vulns?: Array<{ id: string }>, next_page_token?: string }> }).results ?? [] } catch { fail('OSV: not JSON'); return null }
+    let results: unknown
+    try { results = (JSON.parse(await res.text()) as { results?: unknown }).results } catch { fail('OSV: not JSON'); return null }
+    // One result per query, or the answer is not usable (a short answer would read as "no advisories").
+    if (!Array.isArray(results) || results.length !== queries.length) { fail(`OSV: ${Array.isArray(results) ? results.length : 'no'} results for ${queries.length} queries`); return null }
+    return results as Array<{ vulns?: Array<{ id: string }>, next_page_token?: string }>
   }
   for (let i = 0; i < deps.length; i += 500) {
     const chunk = deps.slice(i, i + 500)

@@ -10,15 +10,16 @@ own lockfile, and zizmor and Dependabot's "github-actions" ecosystem report
 advisories against actions themselves, not against the npm packages bundled
 into them. The bundles are minified, without package names or versions.
 
-Measured with this tool on 2026-12-29 (the latest release tag of 25 widely
+Measured with this tool on 2026-12-30 (the latest release tag of 25 widely
 used actions; `docs/measurements/top25-workflow.yml` and
-`top25-tool-2026-12-29.json`): 24 are JavaScript actions, all with a lockfile
-(npm, yarn or pnpm); 19 of them bundle production dependencies with OSV
-advisories, and for each of the 19 at least one such package is confirmed in
-the committed bundle (`--confirm`). Of 119 such packages, 84 were found in the
-bundles, 20 not found, and 15 could not be checked (no distinctive strings).
-Among them: `actions/checkout` v7.0.1 (undici 6.27.0, semver 7.8.4, both in
-the bundle), `actions/github-script` v9.0.0 (undici 5.28.5),
+`top25-tool-2026-12-30.json`): 24 are JavaScript actions, all with a lockfile
+(18 npm, 5 yarn, 1 pnpm); 20 of them bundle production dependencies with OSV
+advisories, and for 19 of the 20 at least one such package is confirmed in
+the committed bundle (`--confirm`). Of 171 such packages (including those of
+the actions/github-script commit that codecov's composite action uses), 104
+were found in the bundles, 37 not found, and 30 could not be checked (no
+distinctive strings). Among them: `actions/checkout` v7.0.1 (undici 6.27.0,
+semver 7.8.4, both in the bundle), `actions/github-script` v9.0.0,
 `actions/upload-artifact` v7.0.2, `actions/cache` v6.1.0, the Docker actions,
 `google-github-actions/auth` v3.1.0 and `pnpm/action-setup` v6.1.1.
 
@@ -33,25 +34,38 @@ DIR defaults to the current directory; its `.github/workflows/*.yml` are read.
 The token is optional (GitHub's API allows 60 unauthenticated requests an
 hour) and is sent only to api.github.com.
 
-Exit status: 2 if something could not be checked (a ref, a lockfile, an OSV
-answer; the result is incomplete and the warnings say what), else 1 if a
-bundled dependency has advisories, else 0.
+Exit status: 2 if an error kept something from being checked (a ref, a
+lockfile, an OSV answer, a dependency the lockfile does not resolve, a
+`uses:` value it does not understand; the result is incomplete and the
+warnings say what), else 1 if a bundled dependency has advisories, else 0.
+What the tool cannot check by design (Docker actions, JavaScript actions
+without a lockfile, `uses:` with expressions) is listed as "not checked" in
+the output, the JSON (`unchecked`) and the SARIF file's notifications, and
+does not change the exit status unless `--strict` is given (then it is 2).
 
 ## What it does
 
 1. Collects every `uses:` in DIR's workflows and, recursively, in the
-   composite actions, reusable workflows and local actions (`./path`) they
-   use, with the workflow line each comes from.
+   composite actions, reusable workflows and local actions (`./path`,
+   `$/path`) they use, with the workflow line each comes from. In an action or
+   reusable workflow of another repository, `$/path` (and a reusable workflow
+   called as `./.github/workflows/x.yml`) is that repository at the same
+   commit.
 2. Resolves each ref (tag, branch or SHA) to a commit through the GitHub API.
    A SHA that is not a commit of the named repository (a commit from a fork's
    network, an "impostor commit", or a typo) is reported as such.
 3. Reads the action's lockfile at that commit, next to `action.yml`, else at
-   the repository root: `package-lock.json` (v1 to v3), `pnpm-lock.yaml`
-   (v5 to v9), `bun.lock`, `yarn.lock` (classic and Berry, with
-   `package.json`). It keeps the production closure: `dependencies`,
-   `optionalDependencies` and `peerDependencies` of the action's own package
-   (its workspace in a monorepo, if the lockfile has one), not
-   `devDependencies` and not the repository's own workspace packages.
+   the repository root: `npm-shrinkwrap.json` or `package-lock.json` (v1 to
+   v3), `pnpm-lock.yaml` (v5 to v9), `bun.lock`, `yarn.lock` (classic and
+   Berry, with `package.json`). It keeps the production closure: the
+   `dependencies` and `optionalDependencies` of the action's own package (its
+   workspace in a monorepo, if the lockfile has one) and what they need, with
+   peer dependencies where the lockfile records them; not `devDependencies`,
+   and not the repository's own workspace packages (whose dependencies are
+   followed). An action in a subdirectory without a workspace of its own gets
+   the root's dependencies (one package that builds several actions); one
+   with its own `package.json` that the root lockfile does not know is "not
+   checked".
 4. Queries OSV for those package versions and reports each advisory with the
    action and ref that bring it in: text, `--json`, or `--sarif` (SARIF 2.1.0
    for code scanning, each result at the workflow line of the `uses:`, ranked
@@ -67,22 +81,27 @@ for a day (`--no-cache` skips the cache).
 
 Real repositories checked on 2026-12-30 (their workflows on the default
 branch; each run under 50 seconds with a token): vercel/next.js (32 actions,
-176 advisories in bundled dependencies, and one `uses:` of a SHA that is not
+176 bundled packages with advisories, and one `uses:` of a SHA that is not
 in the named repository), microsoft/vscode (17, 126), python/cpython (18,
-105), home-assistant/core (53, 268), pytorch/pytorch (74, 350),
-rust-lang/rust (5, 19). An advisory here is a dependency version with an OSV
-record, not a demonstrated exploit in the action.
+105), home-assistant/core (53, 327), pytorch/pytorch (74, 384),
+rust-lang/rust (5, 19). A package with an advisory is a dependency version
+with an OSV record, not a demonstrated exploit in the action.
 
 ## Limitations
 
 - Not every JavaScript action can be checked. Some publish release tags or
   branches that hold only the built bundle (no `package.json`, no lockfile);
-  some have a `package.json` but no lockfile. Both are listed with a note,
-  and the dependency versions in them are unknown.
+  some have a `package.json` but no lockfile, or only Bun's binary
+  `bun.lockb`. They are listed as not checked; the dependency versions in
+  them are unknown.
 - Docker actions are listed, but their images are not checked.
 - `uses:` is read line by line (block and flow style); a `uses:` line inside
-  a `run:` script would be taken as one. Expressions such as
+  a `run:` script would be taken as one. YAML anchors and multi-line values
+  are not understood (reported as errors). Expressions such as
   `${{ matrix.action }}` are reported as not checked.
+- The repository's own actions (`./path`) are followed for the actions they
+  use; their own npm dependencies are not audited (that is the job of the
+  repository's own dependency scanning).
 - The lockfile says what was installed when the bundle was built, if the
   bundle was built from that commit. `--confirm` reduces that uncertainty
   for packages with advisories: it searches only the files `action.yml` runs

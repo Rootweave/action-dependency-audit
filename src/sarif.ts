@@ -4,7 +4,12 @@
 import type { AuditResult } from './index.js'
 
 export function toSarif (result: AuditResult, version = '0.0.0'): object {
-  const notifications = result.warnings.map((w) => ({ level: result.incomplete ? 'error' : 'warning', message: { text: w } }))
+  const notifications = [
+    ...result.warnings.map((w) => ({ level: result.incomplete ? 'error' : 'warning', message: { text: w } })),
+    // What the tool cannot check by design (Docker actions, no lockfile, expressions): shown, so that a clean result
+    // is not read as "everything checked".
+    ...result.unchecked.map((u) => ({ level: 'warning', message: { text: `${u.action}: ${u.reason}` } }))
+  ]
   const rule = {
     id: 'bundled-dependency-advisory',
     name: 'BundledDependencyAdvisory',

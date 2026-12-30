@@ -1,0 +1,3732 @@
+{
+ "actions": [
+  {
+   "action": "actions/checkout@v7.0.1",
+   "commit": "3d3c42e5aac5ba805825da76410c181273ba90b1",
+   "kind": "node",
+   "lockfile": "package-lock.json",
+   "dependencies": 24
+  },
+  {
+   "action": "actions/setup-node@v7.2.0",
+   "commit": "8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce",
+   "kind": "node",
+   "lockfile": "package-lock.json",
+   "dependencies": 59
+  },
+  {
+   "action": "actions/setup-python@v7.1.0",
+   "commit": "6d4fd22b20465ccc0f7354476588e8df7c9ca0e0",
+   "kind": "node",
+   "lockfile": "package-lock.json",
+   "dependencies": 46
+  },
+  {
+   "action": "actions/cache@v6.1.0",
+   "commit": "55cc8345863c7cc4c66a329aec7e433d2d1c52a9",
+   "kind": "node",
+   "lockfile": "package-lock.json",
+   "dependencies": 44
+  },
+  {
+   "action": "actions/upload-artifact@v7.0.2",
+   "commit": "cf430e030ddbb5b0abf93d22962f4752f3646cd9",
+   "kind": "node",
+   "lockfile": "package-lock.json",
+   "dependencies": 141
+  },
+  {
+   "action": "actions/download-artifact@v8.0.2",
+   "commit": "9000827ccba6bdab643e8b6fd33ac0654aef8333",
+   "kind": "node",
+   "lockfile": "package-lock.json",
+   "dependencies": 136
+  },
+  {
+   "action": "actions/setup-java@v6.3.0",
+   "commit": "d1374f8ac74474200d16ef8ecee22c7ae7a51880",
+   "kind": "node",
+   "lockfile": "package-lock.json",
+   "dependencies": 45
+  },
+  {
+   "action": "actions/setup-go@v7.1.0",
+   "commit": "d8cbb8045d7f43706b9177cceb36c1f91a6644d5",
+   "kind": "node",
+   "lockfile": "package-lock.json",
+   "dependencies": 45
+  },
+  {
+   "action": "actions/github-script@v9.0.0",
+   "commit": "3a2844b7e9c422d3c10d287c895573f7108da1b3",
+   "kind": "node",
+   "lockfile": "package-lock.json",
+   "dependencies": 35
+  },
+  {
+   "action": "actions/stale@v11.0.0",
+   "commit": "4391f3da665fdf50b6810c1a66712fb9ba21aa93",
+   "kind": "node",
+   "lockfile": "package-lock.json",
+   "dependencies": 63
+  },
+  {
+   "action": "actions/labeler@v7.0.0",
+   "commit": "bf12e9b00b37c5c0ca2b87b79b2daf7891dbda13",
+   "kind": "node",
+   "lockfile": "package-lock.json",
+   "dependencies": 30
+  },
+  {
+   "action": "actions/create-github-app-token@v3.5.0",
+   "commit": "acaece7d8da19e4b5d04e168913c70a76932682e",
+   "kind": "node",
+   "lockfile": "package-lock.json",
+   "dependencies": 24
+  },
+  {
+   "action": "docker/login-action@v4.8.0",
+   "commit": "8aa5831fb8d48d8f76594c7ddde61ae58019f550",
+   "kind": "node",
+   "lockfile": "yarn.lock",
+   "dependencies": 251
+  },
+  {
+   "action": "docker/setup-buildx-action@v4.4.1",
+   "commit": "f87e5991a6d7451dcb8d9637bfbc97413f497069",
+   "kind": "node",
+   "lockfile": "yarn.lock",
+   "dependencies": 216
+  },
+  {
+   "action": "docker/build-push-action@v7.4.0",
+   "commit": "c3c9e263c25d99ce0380d002d59b67737d91b0dc",
+   "kind": "node",
+   "lockfile": "yarn.lock",
+   "dependencies": 219
+  },
+  {
+   "action": "docker/metadata-action@v6.2.0",
+   "commit": "dc802804100637a589fabce1cb79ff13a1411302",
+   "kind": "node",
+   "lockfile": "yarn.lock",
+   "dependencies": 224
+  },
+  {
+   "action": "docker/setup-qemu-action@v4.4.0",
+   "commit": "99012661954931238ded8c8b007157a8430204e1",
+   "kind": "node",
+   "lockfile": "yarn.lock",
+   "dependencies": 216
+  },
+  {
+   "action": "aws-actions/configure-aws-credentials@v6.3.3",
+   "commit": "789683517d297d8e6dae7a179e3ab5483a61a739",
+   "kind": "node",
+   "lockfile": "package-lock.json",
+   "dependencies": 57
+  },
+  {
+   "action": "peter-evans/create-pull-request@v8.1.5",
+   "commit": "e5b5aa8e18f676760a46ca8f5678522165749f77",
+   "kind": "node",
+   "lockfile": "package-lock.json",
+   "dependencies": 29
+  },
+  {
+   "action": "softprops/action-gh-release@v3.1.1",
+   "commit": "4b16ca36ffa01f3b44351ceb81325d21f48602d5",
+   "kind": "node",
+   "lockfile": "package-lock.json",
+   "dependencies": 32
+  },
+  {
+   "action": "codecov/codecov-action@v7.2.0",
+   "commit": "84b928902c8a96b3233d9019a0c1384c2a593d32",
+   "kind": "composite",
+   "lockfile": null,
+   "dependencies": 0
+  },
+  {
+   "action": "azure/login@v3.1.1",
+   "commit": "dd104cccd42cbd608de2c6d3d0c5822097a29b4e",
+   "kind": "node",
+   "lockfile": "package-lock.json",
+   "dependencies": 5
+  },
+  {
+   "action": "google-github-actions/auth@v3.1.0",
+   "commit": "9f7340860df7cdfaba9f643d21e26ff0024a5e77",
+   "kind": "node",
+   "lockfile": "package-lock.json",
+   "dependencies": 9
+  },
+  {
+   "action": "dorny/paths-filter@v4.0.3",
+   "commit": "ceb8a2b8f2d89434be7ff52d3de7ec3738c5cc9d",
+   "kind": "node",
+   "lockfile": "package-lock.json",
+   "dependencies": 25
+  },
+  {
+   "action": "pnpm/action-setup@v6.1.1",
+   "commit": "73e46992e05b19abd31f2f3c20e0e7370d762115",
+   "kind": "node",
+   "lockfile": "pnpm-lock.yaml",
+   "dependencies": 82
+  },
+  {
+   "action": "actions/github-script@ed597411d8f924073f98dfc5c65a23a2325f34cd",
+   "commit": "ed597411d8f924073f98dfc5c65a23a2325f34cd",
+   "kind": "node",
+   "lockfile": "package-lock.json",
+   "dependencies": 37
+  }
+ ],
+ "findings": [
+  {
+   "origins": [
+    {
+     "file": ".github/workflows/top25-workflow.yml",
+     "line": 5
+    }
+   ],
+   "via": [],
+   "action": "actions/checkout@v7.0.1",
+   "commit": "3d3c42e5aac5ba805825da76410c181273ba90b1",
+   "package": "semver",
+   "version": "7.8.4",
+   "advisories": [
+    "GHSA-rfgr-cjwv-66j6"
+   ],
+   "severity": "MODERATE",
+   "inBundle": true
+  },
+  {
+   "origins": [
+    {
+     "file": ".github/workflows/top25-workflow.yml",
+     "line": 5
+    }
+   ],
+   "via": [],
+   "action": "actions/checkout@v7.0.1",
+   "commit": "3d3c42e5aac5ba805825da76410c181273ba90b1",
+   "package": "undici",
+   "version": "6.27.0",
+   "advisories": [
+    "GHSA-2m5v-pch6-74hx",
+    "GHSA-3wwx-pv8p-q78v",
+    "GHSA-4qv8-2p9j-2685",
+    "GHSA-8xcm-r25x-g524",
+    "GHSA-9fm3-97px-rjf6",
+    "GHSA-m8rv-5g2x-5cg5",
+    "GHSA-qrxm-fqhp-jwvm",
+    "GHSA-r53p-7pc4-xj5r",
+    "GHSA-rfgv-xxqx-mfg5",
+    "GHSA-v3r7-h72x-cjcm",
+    "GHSA-xjj6-f33q-929c"
+   ],
+   "severity": "HIGH",
+   "inBundle": true
+  },
+  {
+   "origins": [
+    {
+     "file": ".github/workflows/top25-workflow.yml",
+     "line": 6
+    }
+   ],
+   "via": [],
+   "action": "actions/setup-node@v7.2.0",
+   "commit": "8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce",
+   "package": "@actions/glob",
+   "version": "0.7.0",
+   "advisories": [
+    "GHSA-2gwh-2hvc-7qgh"
+   ],
+   "severity": "MODERATE",
+   "inBundle": true
+  },
+  {
+   "origins": [
+    {
+     "file": ".github/workflows/top25-workflow.yml",
+     "line": 6
+    }
+   ],
+   "via": [],
+   "action": "actions/setup-node@v7.2.0",
+   "commit": "8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce",
+   "package": "fast-xml-parser",
+   "version": "5.7.2",
+   "advisories": [
+    "GHSA-474x-hrwr-fgx4",
+    "GHSA-7cfw-w2rf-f3jc"
+   ],
+   "severity": "MODERATE",
+   "inBundle": false
+  },
+  {
+   "origins": [
+    {
+     "file": ".github/workflows/top25-workflow.yml",
+     "line": 6
+    }
+   ],
+   "via": [],
+   "action": "actions/setup-node@v7.2.0",
+   "commit": "8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce",
+   "package": "minimatch",
+   "version": "10.2.6",
+   "advisories": [
+    "GHSA-c859-jr93-m5j4",
+    "GHSA-g3hv-75wg-m249"
+   ],
+   "severity": "MODERATE",
+   "inBundle": true
+  },
+  {
+   "origins": [
+    {
+     "file": ".github/workflows/top25-workflow.yml",
+     "line": 6
+    }
+   ],
+   "via": [],
+   "action": "actions/setup-node@v7.2.0",
+   "commit": "8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce",
+   "package": "semver",
+   "version": "7.8.5",
+   "advisories": [
+    "GHSA-rfgr-cjwv-66j6"
+   ],
+   "severity": "MODERATE",
+   "inBundle": true
+  },
+  {
+   "origins": [
+    {
+     "file": ".github/workflows/top25-workflow.yml",
+     "line": 6
+    }
+   ],
+   "via": [],
+   "action": "actions/setup-node@v7.2.0",
+   "commit": "8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce",
+   "package": "smol-toml",
+   "version": "1.7.1",
+   "advisories": [
+    "GHSA-r4xh-jqrq-34v2"
+   ],
+   "severity": "MODERATE",
+   "inBundle": true
+  },
+  {
+   "origins": [
+    {
+     "file": ".github/workflows/top25-workflow.yml",
+     "line": 7
+    }
+   ],
+   "via": [],
+   "action": "actions/setup-python@v7.1.0",
+   "commit": "6d4fd22b20465ccc0f7354476588e8df7c9ca0e0",
+   "package": "@actions/glob",
+   "version": "0.7.0",
+   "advisories": [
+    "GHSA-2gwh-2hvc-7qgh"
+   ],
+   "severity": "MODERATE",
+   "inBundle": true
+  },
+  {
+   "origins": [
+    {
+     "file": ".github/workflows/top25-workflow.yml",
+     "line": 7
+    }
+   ],
+   "via": [],
+   "action": "actions/setup-python@v7.1.0",
+   "commit": "6d4fd22b20465ccc0f7354476588e8df7c9ca0e0",
+   "package": "fast-xml-parser",
+   "version": "5.11.2",
+   "advisories": [
+    "GHSA-474x-hrwr-fgx4",
+    "GHSA-7cfw-w2rf-f3jc"
+   ],
+   "severity": "MODERATE",
+   "inBundle": true
+  },
+  {
+   "origins": [
+    {
+     "file": ".github/workflows/top25-workflow.yml",
+     "line": 7
+    }
+   ],
+   "via": [],
+   "action": "actions/setup-python@v7.1.0",
+   "commit": "6d4fd22b20465ccc0f7354476588e8df7c9ca0e0",
+   "package": "minimatch",
+   "version": "10.2.5",
+   "advisories": [
+    "GHSA-c859-jr93-m5j4",
+    "GHSA-g3hv-75wg-m249"
+   ],
+   "severity": "MODERATE",
+   "inBundle": true
+  },
+  {
+   "origins": [
+    {
+     "file": ".github/workflows/top25-workflow.yml",
+     "line": 7
+    }
+   ],
+   "via": [],
+   "action": "actions/setup-python@v7.1.0",
+   "commit": "6d4fd22b20465ccc0f7354476588e8df7c9ca0e0",
+   "package": "semver",
+   "version": "7.8.5",
+   "advisories": [
+    "GHSA-rfgr-cjwv-66j6"
+   ],
+   "severity": "MODERATE",
+   "inBundle": true
+  },
+  {
+   "origins": [
+    {
+     "file": ".github/workflows/top25-workflow.yml",
+     "line": 7
+    }
+   ],
+   "via": [],
+   "action": "actions/setup-python@v7.1.0",
+   "commit": "6d4fd22b20465ccc0f7354476588e8df7c9ca0e0",
+   "package": "undici",
+   "version": "6.29.0",
+   "advisories": [
+    "GHSA-2m5v-pch6-74hx",
+    "GHSA-4qv8-2p9j-2685",
+    "GHSA-9fm3-97px-rjf6",
+    "GHSA-qrxm-fqhp-jwvm",
+    "GHSA-xjj6-f33q-929c"
+   ],
+   "severity": "HIGH",
+   "inBundle": true
+  },
+  {
+   "origins": [
+    {
+     "file": ".github/workflows/top25-workflow.yml",
+     "line": 8
+    }
+   ],
+   "via": [],
+   "action": "actions/cache@v6.1.0",
+   "commit": "55cc8345863c7cc4c66a329aec7e433d2d1c52a9",
+   "package": "@actions/glob",
+   "version": "0.6.1",
+   "advisories": [
+    "GHSA-2gwh-2hvc-7qgh"
+   ],
+   "severity": "MODERATE",
+   "inBundle": true
+  },
+  {
+   "origins": [
+    {
+     "file": ".github/workflows/top25-workflow.yml",
+     "line": 8
+    }
+   ],
+   "via": [],
+   "action": "actions/cache@v6.1.0",
+   "commit": "55cc8345863c7cc4c66a329aec7e433d2d1c52a9",
+   "package": "brace-expansion",
+   "version": "1.1.12",
+   "advisories": [
+    "GHSA-3jxr-9vmj-r5cp",
+    "GHSA-6j4f-fj2g-mc7p",
+    "GHSA-f886-m6hf-6m8v",
+    "GHSA-mh99-v99m-4gvg",
+    "GHSA-q2hr-2g5m-vwhr",
+    "GHSA-qhr7-859c-m2p7",
+    "GHSA-rgw5-rvv9-x895"
+   ],
+   "severity": "HIGH",
+   "inBundle": null
+  },
+  {
+   "origins": [
+    {
+     "file": ".github/workflows/top25-workflow.yml",
+     "line": 8
+    }
+   ],
+   "via": [],
+   "action": "actions/cache@v6.1.0",
+   "commit": "55cc8345863c7cc4c66a329aec7e433d2d1c52a9",
+   "package": "fast-xml-parser",
+   "version": "5.9.2",
+   "advisories": [
+    "GHSA-474x-hrwr-fgx4",
+    "GHSA-7cfw-w2rf-f3jc"
+   ],
+   "severity": "MODERATE",
+   "inBundle": true
+  },
+  {
+   "origins": [
+    {
+     "file": ".github/workflows/top25-workflow.yml",
+     "line": 8
+    }
+   ],
+   "via": [],
+   "action": "actions/cache@v6.1.0",
+   "commit": "55cc8345863c7cc4c66a329aec7e433d2d1c52a9",
+   "package": "semver",
+   "version": "7.8.5",
+   "advisories": [
+    "GHSA-rfgr-cjwv-66j6"
+   ],
+   "severity": "MODERATE",
+   "inBundle": true
+  },
+  {
+   "origins": [
+    {
+     "file": ".github/workflows/top25-workflow.yml",
+     "line": 8
+    }
+   ],
+   "via": [],
+   "action": "actions/cache@v6.1.0",
+   "commit": "55cc8345863c7cc4c66a329aec7e433d2d1c52a9",
+   "package": "undici",
+   "version": "6.27.0",
+   "advisories": [
+    "GHSA-2m5v-pch6-74hx",
+    "GHSA-3wwx-pv8p-q78v",
+    "GHSA-4qv8-2p9j-2685",
+    "GHSA-8xcm-r25x-g524",
+    "GHSA-9fm3-97px-rjf6",
+    "GHSA-m8rv-5g2x-5cg5",
+    "GHSA-qrxm-fqhp-jwvm",
+    "GHSA-r53p-7pc4-xj5r",
+    "GHSA-rfgv-xxqx-mfg5",
+    "GHSA-v3r7-h72x-cjcm",
+    "GHSA-xjj6-f33q-929c"
+   ],
+   "severity": "HIGH",
+   "inBundle": true
+  },
+  {
+   "origins": [
+    {
+     "file": ".github/workflows/top25-workflow.yml",
+     "line": 9
+    }
+   ],
+   "via": [],
+   "action": "actions/upload-artifact@v7.0.2",
+   "commit": "cf430e030ddbb5b0abf93d22962f4752f3646cd9",
+   "package": "@actions/glob",
+   "version": "0.6.1",
+   "advisories": [
+    "GHSA-2gwh-2hvc-7qgh"
+   ],
+   "severity": "MODERATE",
+   "inBundle": true
+  },
+  {
+   "origins": [
+    {
+     "file": ".github/workflows/top25-workflow.yml",
+     "line": 9
+    }
+   ],
+   "via": [],
+   "action": "actions/upload-artifact@v7.0.2",
+   "commit": "cf430e030ddbb5b0abf93d22962f4752f3646cd9",
+   "package": "brace-expansion",
+   "version": "1.1.12",
+   "advisories": [
+    "GHSA-3jxr-9vmj-r5cp",
+    "GHSA-6j4f-fj2g-mc7p",
+    "GHSA-f886-m6hf-6m8v",
+    "GHSA-mh99-v99m-4gvg",
+    "GHSA-q2hr-2g5m-vwhr",
+    "GHSA-qhr7-859c-m2p7",
+    "GHSA-rgw5-rvv9-x895"
+   ],
+   "severity": "HIGH",
+   "inBundle": null
+  },
+  {
+   "origins": [
+    {
+     "file": ".github/workflows/top25-workflow.yml",
+     "line": 9
+    }
+   ],
+   "via": [],
+   "action": "actions/upload-artifact@v7.0.2",
+   "commit": "cf430e030ddbb5b0abf93d22962f4752f3646cd9",
+   "package": "brace-expansion",
+   "version": "2.0.2",
+   "advisories": [
+    "GHSA-3jxr-9vmj-r5cp",
+    "GHSA-6j4f-fj2g-mc7p",
+    "GHSA-f886-m6hf-6m8v",
+    "GHSA-mh99-v99m-4gvg",
+    "GHSA-q2hr-2g5m-vwhr",
+    "GHSA-qhr7-859c-m2p7",
+    "GHSA-rgw5-rvv9-x895"
+   ],
+   "severity": "HIGH",
+   "inBundle": null
+  },
+  {
+   "origins": [
+    {
+     "file": ".github/workflows/top25-workflow.yml",
+     "line": 9
+    }
+   ],
+   "via": [],
+   "action": "actions/upload-artifact@v7.0.2",
+   "commit": "cf430e030ddbb5b0abf93d22962f4752f3646cd9",
+   "package": "brace-expansion",
+   "version": "5.0.3",
+   "advisories": [
+    "GHSA-3jxr-9vmj-r5cp",
+    "GHSA-6j4f-fj2g-mc7p",
+    "GHSA-f886-m6hf-6m8v",
+    "GHSA-jxxr-4gwj-5jf2",
+    "GHSA-mh99-v99m-4gvg",
+    "GHSA-q2hr-2g5m-vwhr",
+    "GHSA-qhr7-859c-m2p7",
+    "GHSA-rgw5-rvv9-x895"
+   ],
+   "severity": "HIGH",
+   "inBundle": null
+  },
+  {
+   "origins": [
+    {
+     "file": ".github/workflows/top25-workflow.yml",
+     "line": 9
+    }
+   ],
+   "via": [],
+   "action": "actions/upload-artifact@v7.0.2",
+   "commit": "cf430e030ddbb5b0abf93d22962f4752f3646cd9",
+   "package": "cross-spawn",
+   "version": "7.0.6",
+   "advisories": [
+    "GHSA-ghv9-86vm-4v8m",
+    "GHSA-m6qr-m48x-3xhh",
+    "GHSA-w3gc-668g-rf8f"
+   ],
+   "severity": "CRITICAL",
+   "inBundle": null
+  },
+  {
+   "origins": [
+    {
+     "file": ".github/workflows/top25-workflow.yml",
+     "line": 9
+    }
+   ],
+   "via": [],
+   "action": "actions/upload-artifact@v7.0.2",
+   "commit": "cf430e030ddbb5b0abf93d22962f4752f3646cd9",
+   "package": "fast-xml-builder",
+   "version": "1.0.0",
+   "advisories": [
+    "GHSA-5wm8-gmm8-39j9"
+   ],
+   "severity": "HIGH",
+   "inBundle": false
+  },
+  {
+   "origins": [
+    {
+     "file": ".github/workflows/top25-workflow.yml",
+     "line": 9
+    }
+   ],
+   "via": [],
+   "action": "actions/upload-artifact@v7.0.2",
+   "commit": "cf430e030ddbb5b0abf93d22962f4752f3646cd9",
+   "package": "fast-xml-parser",
+   "version": "5.4.1",
+   "advisories": [
+    "GHSA-474x-hrwr-fgx4",
+    "GHSA-7cfw-w2rf-f3jc",
+    "GHSA-8gc5-j5rx-235r",
+    "GHSA-gh4j-gqv2-49f6",
+    "GHSA-jp2q-39xq-3w4g"
+   ],
+   "severity": "HIGH",
+   "inBundle": true
+  },
+  {
+   "origins": [
+    {
+     "file": ".github/workflows/top25-workflow.yml",
+     "line": 9
+    }
+   ],
+   "via": [],
+   "action": "actions/upload-artifact@v7.0.2",
+   "commit": "cf430e030ddbb5b0abf93d22962f4752f3646cd9",
+   "package": "glob",
+   "version": "10.5.0",
+   "advisories": [
+    "GHSA-3g3m-2fjr-6pw4"
+   ],
+   "severity": "MODERATE",
+   "inBundle": true
+  },
+  {
+   "origins": [
+    {
+     "file": ".github/workflows/top25-workflow.yml",
+     "line": 9
+    }
+   ],
+   "via": [],
+   "action": "actions/upload-artifact@v7.0.2",
+   "commit": "cf430e030ddbb5b0abf93d22962f4752f3646cd9",
+   "package": "lodash",
+   "version": "4.17.23",
+   "advisories": [
+    "GHSA-f23m-r3pf-42rh",
+    "GHSA-r5fr-rjxr-66jc"
+   ],
+   "severity": "HIGH",
+   "inBundle": false
+  },
+  {
+   "origins": [
+    {
+     "file": ".github/workflows/top25-workflow.yml",
+     "line": 9
+    }
+   ],
+   "via": [],
+   "action": "actions/upload-artifact@v7.0.2",
+   "commit": "cf430e030ddbb5b0abf93d22962f4752f3646cd9",
+   "package": "minimatch",
+   "version": "10.2.4",
+   "advisories": [
+    "GHSA-c859-jr93-m5j4",
+    "GHSA-g3hv-75wg-m249"
+   ],
+   "severity": "MODERATE",
+   "inBundle": true
+  },
+  {
+   "origins": [
+    {
+     "file": ".github/workflows/top25-workflow.yml",
+     "line": 9
+    }
+   ],
+   "via": [],
+   "action": "actions/upload-artifact@v7.0.2",
+   "commit": "cf430e030ddbb5b0abf93d22962f4752f3646cd9",
+   "package": "minimatch",
+   "version": "9.0.8",
+   "advisories": [
+    "GHSA-c859-jr93-m5j4",
+    "GHSA-g3hv-75wg-m249"
+   ],
+   "severity": "MODERATE",
+   "inBundle": true
+  },
+  {
+   "origins": [
+    {
+     "file": ".github/workflows/top25-workflow.yml",
+     "line": 9
+    }
+   ],
+   "via": [],
+   "action": "actions/upload-artifact@v7.0.2",
+   "commit": "cf430e030ddbb5b0abf93d22962f4752f3646cd9",
+   "package": "undici",
+   "version": "6.23.0",
+   "advisories": [
+    "GHSA-2m5v-pch6-74hx",
+    "GHSA-2mjp-6q6p-2qxm",
+    "GHSA-35p6-xmwp-9g52",
+    "GHSA-4992-7rv2-5pvq",
+    "GHSA-4qv8-2p9j-2685",
+    "GHSA-8xcm-r25x-g524",
+    "GHSA-9fm3-97px-rjf6",
+    "GHSA-f269-vfmq-vjvj",
+    "GHSA-g8m3-5g58-fq7m",
+    "GHSA-m8rv-5g2x-5cg5",
+    "GHSA-p88m-4jfj-68fv",
+    "GHSA-qrxm-fqhp-jwvm",
+    "GHSA-r53p-7pc4-xj5r",
+    "GHSA-rfgv-xxqx-mfg5",
+    "GHSA-v3r7-h72x-cjcm",
+    "GHSA-v9p9-hfj2-hcw8",
+    "GHSA-vrm6-8vpv-qv8q",
+    "GHSA-vxpw-j846-p89q",
+    "GHSA-xjj6-f33q-929c"
+   ],
+   "severity": "HIGH",
+   "inBundle": true
+  },
+  {
+   "origins": [
+    {
+     "file": ".github/workflows/top25-workflow.yml",
+     "line": 10
+    }
+   ],
+   "via": [],
+   "action": "actions/download-artifact@v8.0.2",
+   "commit": "9000827ccba6bdab643e8b6fd33ac0654aef8333",
+   "package": "@isaacs/brace-expansion",
+   "version": "5.0.0",
+   "advisories": [
+    "GHSA-7h2j-956f-4vf2"
+   ],
+   "severity": "HIGH",
+   "inBundle": null
+  },
+  {
+   "origins": [
+    {
+     "file": ".github/workflows/top25-workflow.yml",
+     "line": 10
+    }
+   ],
+   "via": [],
+   "action": "actions/download-artifact@v8.0.2",
+   "commit": "9000827ccba6bdab643e8b6fd33ac0654aef8333",
+   "package": "brace-expansion",
+   "version": "2.0.2",
+   "advisories": [
+    "GHSA-3jxr-9vmj-r5cp",
+    "GHSA-6j4f-fj2g-mc7p",
+    "GHSA-f886-m6hf-6m8v",
+    "GHSA-mh99-v99m-4gvg",
+    "GHSA-q2hr-2g5m-vwhr",
+    "GHSA-qhr7-859c-m2p7",
+    "GHSA-rgw5-rvv9-x895"
+   ],
+   "severity": "HIGH",
+   "inBundle": null
+  },
+  {
+   "origins": [
+    {
+     "file": ".github/workflows/top25-workflow.yml",
+     "line": 10
+    }
+   ],
+   "via": [],
+   "action": "actions/download-artifact@v8.0.2",
+   "commit": "9000827ccba6bdab643e8b6fd33ac0654aef8333",
+   "package": "cross-spawn",
+   "version": "7.0.6",
+   "advisories": [
+    "GHSA-ghv9-86vm-4v8m",
+    "GHSA-m6qr-m48x-3xhh",
+    "GHSA-w3gc-668g-rf8f"
+   ],
+   "severity": "CRITICAL",
+   "inBundle": null
+  },
+  {
+   "origins": [
+    {
+     "file": ".github/workflows/top25-workflow.yml",
+     "line": 10
+    }
+   ],
+   "via": [],
+   "action": "actions/download-artifact@v8.0.2",
+   "commit": "9000827ccba6bdab643e8b6fd33ac0654aef8333",
+   "package": "fast-xml-parser",
+   "version": "5.3.4",
+   "advisories": [
+    "GHSA-474x-hrwr-fgx4",
+    "GHSA-7cfw-w2rf-f3jc",
+    "GHSA-8gc5-j5rx-235r",
+    "GHSA-fj3w-jwp8-x2g3",
+    "GHSA-gh4j-gqv2-49f6",
+    "GHSA-jmr7-xgp7-cmfj",
+    "GHSA-jp2q-39xq-3w4g",
+    "GHSA-m7jm-9gc2-mpf2"
+   ],
+   "severity": "CRITICAL",
+   "inBundle": false
+  },
+  {
+   "origins": [
+    {
+     "file": ".github/workflows/top25-workflow.yml",
+     "line": 10
+    }
+   ],
+   "via": [],
+   "action": "actions/download-artifact@v8.0.2",
+   "commit": "9000827ccba6bdab643e8b6fd33ac0654aef8333",
+   "package": "glob",
+   "version": "10.5.0",
+   "advisories": [
+    "GHSA-3g3m-2fjr-6pw4"
+   ],
+   "severity": "MODERATE",
+   "inBundle": true
+  },
+  {
+   "origins": [
+    {
+     "file": ".github/workflows/top25-workflow.yml",
+     "line": 10
+    }
+   ],
+   "via": [],
+   "action": "actions/download-artifact@v8.0.2",
+   "commit": "9000827ccba6bdab643e8b6fd33ac0654aef8333",
+   "package": "lodash",
+   "version": "4.17.23",
+   "advisories": [
+    "GHSA-f23m-r3pf-42rh",
+    "GHSA-r5fr-rjxr-66jc"
+   ],
+   "severity": "HIGH",
+   "inBundle": false
+  },
+  {
+   "origins": [
+    {
+     "file": ".github/workflows/top25-workflow.yml",
+     "line": 10
+    }
+   ],
+   "via": [],
+   "action": "actions/download-artifact@v8.0.2",
+   "commit": "9000827ccba6bdab643e8b6fd33ac0654aef8333",
+   "package": "minimatch",
+   "version": "10.1.1",
+   "advisories": [
+    "GHSA-23c5-xmqv-rm74",
+    "GHSA-3ppc-4f35-3m26",
+    "GHSA-7r86-cg39-jmmj",
+    "GHSA-c859-jr93-m5j4",
+    "GHSA-g3hv-75wg-m249"
+   ],
+   "severity": "HIGH",
+   "inBundle": true
+  },
+  {
+   "origins": [
+    {
+     "file": ".github/workflows/top25-workflow.yml",
+     "line": 10
+    }
+   ],
+   "via": [],
+   "action": "actions/download-artifact@v8.0.2",
+   "commit": "9000827ccba6bdab643e8b6fd33ac0654aef8333",
+   "package": "minimatch",
+   "version": "5.1.6",
+   "advisories": [
+    "GHSA-23c5-xmqv-rm74",
+    "GHSA-3ppc-4f35-3m26",
+    "GHSA-7r86-cg39-jmmj"
+   ],
+   "severity": "HIGH",
+   "inBundle": true
+  },
+  {
+   "origins": [
+    {
+     "file": ".github/workflows/top25-workflow.yml",
+     "line": 10
+    }
+   ],
+   "via": [],
+   "action": "actions/download-artifact@v8.0.2",
+   "commit": "9000827ccba6bdab643e8b6fd33ac0654aef8333",
+   "package": "minimatch",
+   "version": "9.0.5",
+   "advisories": [
+    "GHSA-23c5-xmqv-rm74",
+    "GHSA-3ppc-4f35-3m26",
+    "GHSA-7r86-cg39-jmmj",
+    "GHSA-c859-jr93-m5j4",
+    "GHSA-g3hv-75wg-m249"
+   ],
+   "severity": "HIGH",
+   "inBundle": true
+  },
+  {
+   "origins": [
+    {
+     "file": ".github/workflows/top25-workflow.yml",
+     "line": 10
+    }
+   ],
+   "via": [],
+   "action": "actions/download-artifact@v8.0.2",
+   "commit": "9000827ccba6bdab643e8b6fd33ac0654aef8333",
+   "package": "undici",
+   "version": "6.23.0",
+   "advisories": [
+    "GHSA-2m5v-pch6-74hx",
+    "GHSA-2mjp-6q6p-2qxm",
+    "GHSA-35p6-xmwp-9g52",
+    "GHSA-4992-7rv2-5pvq",
+    "GHSA-4qv8-2p9j-2685",
+    "GHSA-8xcm-r25x-g524",
+    "GHSA-9fm3-97px-rjf6",
+    "GHSA-f269-vfmq-vjvj",
+    "GHSA-g8m3-5g58-fq7m",
+    "GHSA-m8rv-5g2x-5cg5",
+    "GHSA-p88m-4jfj-68fv",
+    "GHSA-qrxm-fqhp-jwvm",
+    "GHSA-r53p-7pc4-xj5r",
+    "GHSA-rfgv-xxqx-mfg5",
+    "GHSA-v3r7-h72x-cjcm",
+    "GHSA-v9p9-hfj2-hcw8",
+    "GHSA-vrm6-8vpv-qv8q",
+    "GHSA-vxpw-j846-p89q",
+    "GHSA-xjj6-f33q-929c"
+   ],
+   "severity": "HIGH",
+   "inBundle": true
+  },
+  {
+   "origins": [
+    {
+     "file": ".github/workflows/top25-workflow.yml",
+     "line": 11
+    }
+   ],
+   "via": [],
+   "action": "actions/setup-java@v6.3.0",
+   "commit": "d1374f8ac74474200d16ef8ecee22c7ae7a51880",
+   "package": "@actions/glob",
+   "version": "0.7.0",
+   "advisories": [
+    "GHSA-2gwh-2hvc-7qgh"
+   ],
+   "severity": "MODERATE",
+   "inBundle": false
+  },
+  {
+   "origins": [
+    {
+     "file": ".github/workflows/top25-workflow.yml",
+     "line": 11
+    }
+   ],
+   "via": [],
+   "action": "actions/setup-java@v6.3.0",
+   "commit": "d1374f8ac74474200d16ef8ecee22c7ae7a51880",
+   "package": "fast-xml-parser",
+   "version": "5.12.0",
+   "advisories": [
+    "GHSA-7cfw-w2rf-f3jc"
+   ],
+   "severity": "MODERATE",
+   "inBundle": false
+  },
+  {
+   "origins": [
+    {
+     "file": ".github/workflows/top25-workflow.yml",
+     "line": 11
+    }
+   ],
+   "via": [],
+   "action": "actions/setup-java@v6.3.0",
+   "commit": "d1374f8ac74474200d16ef8ecee22c7ae7a51880",
+   "package": "minimatch",
+   "version": "10.2.6",
+   "advisories": [
+    "GHSA-c859-jr93-m5j4",
+    "GHSA-g3hv-75wg-m249"
+   ],
+   "severity": "MODERATE",
+   "inBundle": false
+  },
+  {
+   "origins": [
+    {
+     "file": ".github/workflows/top25-workflow.yml",
+     "line": 11
+    }
+   ],
+   "via": [],
+   "action": "actions/setup-java@v6.3.0",
+   "commit": "d1374f8ac74474200d16ef8ecee22c7ae7a51880",
+   "package": "semver",
+   "version": "7.8.5",
+   "advisories": [
+    "GHSA-rfgr-cjwv-66j6"
+   ],
+   "severity": "MODERATE",
+   "inBundle": true
+  },
+  {
+   "origins": [
+    {
+     "file": ".github/workflows/top25-workflow.yml",
+     "line": 12
+    }
+   ],
+   "via": [],
+   "action": "actions/setup-go@v7.1.0",
+   "commit": "d8cbb8045d7f43706b9177cceb36c1f91a6644d5",
+   "package": "@actions/glob",
+   "version": "0.7.0",
+   "advisories": [
+    "GHSA-2gwh-2hvc-7qgh"
+   ],
+   "severity": "MODERATE",
+   "inBundle": true
+  },
+  {
+   "origins": [
+    {
+     "file": ".github/workflows/top25-workflow.yml",
+     "line": 12
+    }
+   ],
+   "via": [],
+   "action": "actions/setup-go@v7.1.0",
+   "commit": "d8cbb8045d7f43706b9177cceb36c1f91a6644d5",
+   "package": "brace-expansion",
+   "version": "5.0.9",
+   "advisories": [
+    "GHSA-6j4f-fj2g-mc7p",
+    "GHSA-q2hr-2g5m-vwhr",
+    "GHSA-qhr7-859c-m2p7"
+   ],
+   "severity": "HIGH",
+   "inBundle": null
+  },
+  {
+   "origins": [
+    {
+     "file": ".github/workflows/top25-workflow.yml",
+     "line": 12
+    }
+   ],
+   "via": [],
+   "action": "actions/setup-go@v7.1.0",
+   "commit": "d8cbb8045d7f43706b9177cceb36c1f91a6644d5",
+   "package": "fast-xml-parser",
+   "version": "5.10.1",
+   "advisories": [
+    "GHSA-474x-hrwr-fgx4",
+    "GHSA-7cfw-w2rf-f3jc"
+   ],
+   "severity": "MODERATE",
+   "inBundle": true
+  },
+  {
+   "origins": [
+    {
+     "file": ".github/workflows/top25-workflow.yml",
+     "line": 12
+    }
+   ],
+   "via": [],
+   "action": "actions/setup-go@v7.1.0",
+   "commit": "d8cbb8045d7f43706b9177cceb36c1f91a6644d5",
+   "package": "minimatch",
+   "version": "10.2.5",
+   "advisories": [
+    "GHSA-c859-jr93-m5j4",
+    "GHSA-g3hv-75wg-m249"
+   ],
+   "severity": "MODERATE",
+   "inBundle": true
+  },
+  {
+   "origins": [
+    {
+     "file": ".github/workflows/top25-workflow.yml",
+     "line": 12
+    }
+   ],
+   "via": [],
+   "action": "actions/setup-go@v7.1.0",
+   "commit": "d8cbb8045d7f43706b9177cceb36c1f91a6644d5",
+   "package": "semver",
+   "version": "7.8.5",
+   "advisories": [
+    "GHSA-rfgr-cjwv-66j6"
+   ],
+   "severity": "MODERATE",
+   "inBundle": true
+  },
+  {
+   "origins": [
+    {
+     "file": ".github/workflows/top25-workflow.yml",
+     "line": 13
+    }
+   ],
+   "via": [],
+   "action": "actions/github-script@v9.0.0",
+   "commit": "3a2844b7e9c422d3c10d287c895573f7108da1b3",
+   "package": "@fastify/busboy",
+   "version": "2.0.0",
+   "advisories": [
+    "GHSA-gxm5-99cw-xjw9",
+    "GHSA-x8mw-p69m-v3mx"
+   ],
+   "severity": "HIGH",
+   "inBundle": true
+  },
+  {
+   "origins": [
+    {
+     "file": ".github/workflows/top25-workflow.yml",
+     "line": 13
+    }
+   ],
+   "via": [],
+   "action": "actions/github-script@v9.0.0",
+   "commit": "3a2844b7e9c422d3c10d287c895573f7108da1b3",
+   "package": "brace-expansion",
+   "version": "1.1.11",
+   "advisories": [
+    "GHSA-3jxr-9vmj-r5cp",
+    "GHSA-6j4f-fj2g-mc7p",
+    "GHSA-f886-m6hf-6m8v",
+    "GHSA-mh99-v99m-4gvg",
+    "GHSA-q2hr-2g5m-vwhr",
+    "GHSA-qhr7-859c-m2p7",
+    "GHSA-rgw5-rvv9-x895",
+    "GHSA-v6h2-p8h4-qcjw"
+   ],
+   "severity": "HIGH",
+   "inBundle": null
+  },
+  {
+   "origins": [
+    {
+     "file": ".github/workflows/top25-workflow.yml",
+     "line": 13
+    }
+   ],
+   "via": [],
+   "action": "actions/github-script@v9.0.0",
+   "commit": "3a2844b7e9c422d3c10d287c895573f7108da1b3",
+   "package": "minimatch",
+   "version": "3.1.2",
+   "advisories": [
+    "GHSA-23c5-xmqv-rm74",
+    "GHSA-3ppc-4f35-3m26",
+    "GHSA-7r86-cg39-jmmj"
+   ],
+   "severity": "HIGH",
+   "inBundle": true
+  },
+  {
+   "origins": [
+    {
+     "file": ".github/workflows/top25-workflow.yml",
+     "line": 13
+    }
+   ],
+   "via": [],
+   "action": "actions/github-script@v9.0.0",
+   "commit": "3a2844b7e9c422d3c10d287c895573f7108da1b3",
+   "package": "undici",
+   "version": "5.28.5",
+   "advisories": [
+    "GHSA-2m5v-pch6-74hx",
+    "GHSA-2mjp-6q6p-2qxm",
+    "GHSA-35p6-xmwp-9g52",
+    "GHSA-4992-7rv2-5pvq",
+    "GHSA-8xcm-r25x-g524",
+    "GHSA-9fm3-97px-rjf6",
+    "GHSA-cxrh-j4jr-qwg3",
+    "GHSA-g8m3-5g58-fq7m",
+    "GHSA-g9mf-h72j-4rw9",
+    "GHSA-m8rv-5g2x-5cg5",
+    "GHSA-p88m-4jfj-68fv",
+    "GHSA-qrxm-fqhp-jwvm",
+    "GHSA-r53p-7pc4-xj5r",
+    "GHSA-v3r7-h72x-cjcm",
+    "GHSA-v9p9-hfj2-hcw8",
+    "GHSA-vrm6-8vpv-qv8q",
+    "GHSA-vxpw-j846-p89q"
+   ],
+   "severity": "HIGH",
+   "inBundle": true
+  },
+  {
+   "origins": [
+    {
+     "file": ".github/workflows/top25-workflow.yml",
+     "line": 13
+    }
+   ],
+   "via": [],
+   "action": "actions/github-script@v9.0.0",
+   "commit": "3a2844b7e9c422d3c10d287c895573f7108da1b3",
+   "package": "undici",
+   "version": "6.24.1",
+   "advisories": [
+    "GHSA-2m5v-pch6-74hx",
+    "GHSA-35p6-xmwp-9g52",
+    "GHSA-4qv8-2p9j-2685",
+    "GHSA-8xcm-r25x-g524",
+    "GHSA-9fm3-97px-rjf6",
+    "GHSA-g8m3-5g58-fq7m",
+    "GHSA-m8rv-5g2x-5cg5",
+    "GHSA-p88m-4jfj-68fv",
+    "GHSA-qrxm-fqhp-jwvm",
+    "GHSA-r53p-7pc4-xj5r",
+    "GHSA-rfgv-xxqx-mfg5",
+    "GHSA-v3r7-h72x-cjcm",
+    "GHSA-vxpw-j846-p89q",
+    "GHSA-xjj6-f33q-929c"
+   ],
+   "severity": "HIGH",
+   "inBundle": true
+  },
+  {
+   "origins": [
+    {
+     "file": ".github/workflows/top25-workflow.yml",
+     "line": 13
+    }
+   ],
+   "via": [],
+   "action": "actions/github-script@v9.0.0",
+   "commit": "3a2844b7e9c422d3c10d287c895573f7108da1b3",
+   "package": "uuid",
+   "version": "8.3.2",
+   "advisories": [
+    "GHSA-w5hq-g745-h8pq"
+   ],
+   "severity": "MODERATE",
+   "inBundle": true
+  },
+  {
+   "origins": [
+    {
+     "file": ".github/workflows/top25-workflow.yml",
+     "line": 14
+    }
+   ],
+   "via": [],
+   "action": "actions/stale@v11.0.0",
+   "commit": "4391f3da665fdf50b6810c1a66712fb9ba21aa93",
+   "package": "@actions/glob",
+   "version": "0.6.1",
+   "advisories": [
+    "GHSA-2gwh-2hvc-7qgh"
+   ],
+   "severity": "MODERATE",
+   "inBundle": true
+  },
+  {
+   "origins": [
+    {
+     "file": ".github/workflows/top25-workflow.yml",
+     "line": 14
+    }
+   ],
+   "via": [],
+   "action": "actions/stale@v11.0.0",
+   "commit": "4391f3da665fdf50b6810c1a66712fb9ba21aa93",
+   "package": "brace-expansion",
+   "version": "5.0.8",
+   "advisories": [
+    "GHSA-6j4f-fj2g-mc7p",
+    "GHSA-q2hr-2g5m-vwhr",
+    "GHSA-qhr7-859c-m2p7",
+    "GHSA-rgw5-rvv9-x895"
+   ],
+   "severity": "HIGH",
+   "inBundle": null
+  },
+  {
+   "origins": [
+    {
+     "file": ".github/workflows/top25-workflow.yml",
+     "line": 14
+    }
+   ],
+   "via": [],
+   "action": "actions/stale@v11.0.0",
+   "commit": "4391f3da665fdf50b6810c1a66712fb9ba21aa93",
+   "package": "fast-xml-parser",
+   "version": "5.10.1",
+   "advisories": [
+    "GHSA-474x-hrwr-fgx4",
+    "GHSA-7cfw-w2rf-f3jc"
+   ],
+   "severity": "MODERATE",
+   "inBundle": true
+  },
+  {
+   "origins": [
+    {
+     "file": ".github/workflows/top25-workflow.yml",
+     "line": 14
+    }
+   ],
+   "via": [],
+   "action": "actions/stale@v11.0.0",
+   "commit": "4391f3da665fdf50b6810c1a66712fb9ba21aa93",
+   "package": "semver",
+   "version": "7.8.5",
+   "advisories": [
+    "GHSA-rfgr-cjwv-66j6"
+   ],
+   "severity": "MODERATE",
+   "inBundle": true
+  },
+  {
+   "origins": [
+    {
+     "file": ".github/workflows/top25-workflow.yml",
+     "line": 14
+    }
+   ],
+   "via": [],
+   "action": "actions/stale@v11.0.0",
+   "commit": "4391f3da665fdf50b6810c1a66712fb9ba21aa93",
+   "package": "undici",
+   "version": "6.27.0",
+   "advisories": [
+    "GHSA-2m5v-pch6-74hx",
+    "GHSA-3wwx-pv8p-q78v",
+    "GHSA-4qv8-2p9j-2685",
+    "GHSA-8xcm-r25x-g524",
+    "GHSA-9fm3-97px-rjf6",
+    "GHSA-m8rv-5g2x-5cg5",
+    "GHSA-qrxm-fqhp-jwvm",
+    "GHSA-r53p-7pc4-xj5r",
+    "GHSA-rfgv-xxqx-mfg5",
+    "GHSA-v3r7-h72x-cjcm",
+    "GHSA-xjj6-f33q-929c"
+   ],
+   "severity": "HIGH",
+   "inBundle": true
+  },
+  {
+   "origins": [
+    {
+     "file": ".github/workflows/top25-workflow.yml",
+     "line": 15
+    }
+   ],
+   "via": [],
+   "action": "actions/labeler@v7.0.0",
+   "commit": "bf12e9b00b37c5c0ca2b87b79b2daf7891dbda13",
+   "package": "brace-expansion",
+   "version": "5.0.6",
+   "advisories": [
+    "GHSA-3jxr-9vmj-r5cp",
+    "GHSA-6j4f-fj2g-mc7p",
+    "GHSA-mh99-v99m-4gvg",
+    "GHSA-q2hr-2g5m-vwhr",
+    "GHSA-qhr7-859c-m2p7",
+    "GHSA-rgw5-rvv9-x895"
+   ],
+   "severity": "HIGH",
+   "inBundle": null
+  },
+  {
+   "origins": [
+    {
+     "file": ".github/workflows/top25-workflow.yml",
+     "line": 15
+    }
+   ],
+   "via": [],
+   "action": "actions/labeler@v7.0.0",
+   "commit": "bf12e9b00b37c5c0ca2b87b79b2daf7891dbda13",
+   "package": "js-yaml",
+   "version": "5.1.0",
+   "advisories": [
+    "GHSA-724g-mxrg-4qvm",
+    "GHSA-g796-fgmg-93mv",
+    "GHSA-pm4m-ph32-ghv5",
+    "GHSA-r3ph-w7gj-g6xm"
+   ],
+   "severity": "HIGH",
+   "inBundle": true
+  },
+  {
+   "origins": [
+    {
+     "file": ".github/workflows/top25-workflow.yml",
+     "line": 15
+    }
+   ],
+   "via": [],
+   "action": "actions/labeler@v7.0.0",
+   "commit": "bf12e9b00b37c5c0ca2b87b79b2daf7891dbda13",
+   "package": "minimatch",
+   "version": "10.2.5",
+   "advisories": [
+    "GHSA-c859-jr93-m5j4",
+    "GHSA-g3hv-75wg-m249"
+   ],
+   "severity": "MODERATE",
+   "inBundle": true
+  },
+  {
+   "origins": [
+    {
+     "file": ".github/workflows/top25-workflow.yml",
+     "line": 15
+    }
+   ],
+   "via": [],
+   "action": "actions/labeler@v7.0.0",
+   "commit": "bf12e9b00b37c5c0ca2b87b79b2daf7891dbda13",
+   "package": "undici",
+   "version": "6.27.0",
+   "advisories": [
+    "GHSA-2m5v-pch6-74hx",
+    "GHSA-3wwx-pv8p-q78v",
+    "GHSA-4qv8-2p9j-2685",
+    "GHSA-8xcm-r25x-g524",
+    "GHSA-9fm3-97px-rjf6",
+    "GHSA-m8rv-5g2x-5cg5",
+    "GHSA-qrxm-fqhp-jwvm",
+    "GHSA-r53p-7pc4-xj5r",
+    "GHSA-rfgv-xxqx-mfg5",
+    "GHSA-v3r7-h72x-cjcm",
+    "GHSA-xjj6-f33q-929c"
+   ],
+   "severity": "HIGH",
+   "inBundle": true
+  },
+  {
+   "origins": [
+    {
+     "file": ".github/workflows/top25-workflow.yml",
+     "line": 17
+    }
+   ],
+   "via": [],
+   "action": "docker/login-action@v4.8.0",
+   "commit": "8aa5831fb8d48d8f76594c7ddde61ae58019f550",
+   "package": "@actions/glob",
+   "version": "0.7.0",
+   "advisories": [
+    "GHSA-2gwh-2hvc-7qgh"
+   ],
+   "severity": "MODERATE",
+   "inBundle": true
+  },
+  {
+   "origins": [
+    {
+     "file": ".github/workflows/top25-workflow.yml",
+     "line": 17
+    }
+   ],
+   "via": [],
+   "action": "docker/login-action@v4.8.0",
+   "commit": "8aa5831fb8d48d8f76594c7ddde61ae58019f550",
+   "package": "brace-expansion",
+   "version": "2.0.3",
+   "advisories": [
+    "GHSA-3jxr-9vmj-r5cp",
+    "GHSA-6j4f-fj2g-mc7p",
+    "GHSA-mh99-v99m-4gvg",
+    "GHSA-q2hr-2g5m-vwhr",
+    "GHSA-qhr7-859c-m2p7",
+    "GHSA-rgw5-rvv9-x895"
+   ],
+   "severity": "HIGH",
+   "inBundle": null
+  },
+  {
+   "origins": [
+    {
+     "file": ".github/workflows/top25-workflow.yml",
+     "line": 17
+    }
+   ],
+   "via": [],
+   "action": "docker/login-action@v4.8.0",
+   "commit": "8aa5831fb8d48d8f76594c7ddde61ae58019f550",
+   "package": "brace-expansion",
+   "version": "5.0.6",
+   "advisories": [
+    "GHSA-3jxr-9vmj-r5cp",
+    "GHSA-6j4f-fj2g-mc7p",
+    "GHSA-mh99-v99m-4gvg",
+    "GHSA-q2hr-2g5m-vwhr",
+    "GHSA-qhr7-859c-m2p7",
+    "GHSA-rgw5-rvv9-x895"
+   ],
+   "severity": "HIGH",
+   "inBundle": null
+  },
+  {
+   "origins": [
+    {
+     "file": ".github/workflows/top25-workflow.yml",
+     "line": 17
+    }
+   ],
+   "via": [],
+   "action": "docker/login-action@v4.8.0",
+   "commit": "8aa5831fb8d48d8f76594c7ddde61ae58019f550",
+   "package": "cross-spawn",
+   "version": "7.0.6",
+   "advisories": [
+    "GHSA-ghv9-86vm-4v8m",
+    "GHSA-m6qr-m48x-3xhh",
+    "GHSA-w3gc-668g-rf8f"
+   ],
+   "severity": "CRITICAL",
+   "inBundle": null
+  },
+  {
+   "origins": [
+    {
+     "file": ".github/workflows/top25-workflow.yml",
+     "line": 17
+    }
+   ],
+   "via": [],
+   "action": "docker/login-action@v4.8.0",
+   "commit": "8aa5831fb8d48d8f76594c7ddde61ae58019f550",
+   "package": "fast-xml-parser",
+   "version": "5.8.0",
+   "advisories": [
+    "GHSA-474x-hrwr-fgx4",
+    "GHSA-7cfw-w2rf-f3jc"
+   ],
+   "severity": "MODERATE",
+   "inBundle": false
+  },
+  {
+   "origins": [
+    {
+     "file": ".github/workflows/top25-workflow.yml",
+     "line": 17
+    }
+   ],
+   "via": [],
+   "action": "docker/login-action@v4.8.0",
+   "commit": "8aa5831fb8d48d8f76594c7ddde61ae58019f550",
+   "package": "glob",
+   "version": "10.5.0",
+   "advisories": [
+    "GHSA-3g3m-2fjr-6pw4"
+   ],
+   "severity": "MODERATE",
+   "inBundle": false
+  },
+  {
+   "origins": [
+    {
+     "file": ".github/workflows/top25-workflow.yml",
+     "line": 17
+    }
+   ],
+   "via": [],
+   "action": "docker/login-action@v4.8.0",
+   "commit": "8aa5831fb8d48d8f76594c7ddde61ae58019f550",
+   "package": "minimatch",
+   "version": "10.2.5",
+   "advisories": [
+    "GHSA-c859-jr93-m5j4",
+    "GHSA-g3hv-75wg-m249"
+   ],
+   "severity": "MODERATE",
+   "inBundle": true
+  },
+  {
+   "origins": [
+    {
+     "file": ".github/workflows/top25-workflow.yml",
+     "line": 17
+    }
+   ],
+   "via": [],
+   "action": "docker/login-action@v4.8.0",
+   "commit": "8aa5831fb8d48d8f76594c7ddde61ae58019f550",
+   "package": "minimatch",
+   "version": "10.2.6",
+   "advisories": [
+    "GHSA-c859-jr93-m5j4",
+    "GHSA-g3hv-75wg-m249"
+   ],
+   "severity": "MODERATE",
+   "inBundle": true
+  },
+  {
+   "origins": [
+    {
+     "file": ".github/workflows/top25-workflow.yml",
+     "line": 17
+    }
+   ],
+   "via": [],
+   "action": "docker/login-action@v4.8.0",
+   "commit": "8aa5831fb8d48d8f76594c7ddde61ae58019f550",
+   "package": "minimatch",
+   "version": "5.1.6",
+   "advisories": [
+    "GHSA-23c5-xmqv-rm74",
+    "GHSA-3ppc-4f35-3m26",
+    "GHSA-7r86-cg39-jmmj"
+   ],
+   "severity": "HIGH",
+   "inBundle": false
+  },
+  {
+   "origins": [
+    {
+     "file": ".github/workflows/top25-workflow.yml",
+     "line": 17
+    }
+   ],
+   "via": [],
+   "action": "docker/login-action@v4.8.0",
+   "commit": "8aa5831fb8d48d8f76594c7ddde61ae58019f550",
+   "package": "minimatch",
+   "version": "9.0.9",
+   "advisories": [
+    "GHSA-c859-jr93-m5j4",
+    "GHSA-g3hv-75wg-m249"
+   ],
+   "severity": "MODERATE",
+   "inBundle": true
+  },
+  {
+   "origins": [
+    {
+     "file": ".github/workflows/top25-workflow.yml",
+     "line": 17
+    }
+   ],
+   "via": [],
+   "action": "docker/login-action@v4.8.0",
+   "commit": "8aa5831fb8d48d8f76594c7ddde61ae58019f550",
+   "package": "semver",
+   "version": "7.7.3",
+   "advisories": [
+    "GHSA-rfgr-cjwv-66j6"
+   ],
+   "severity": "MODERATE",
+   "inBundle": true
+  },
+  {
+   "origins": [
+    {
+     "file": ".github/workflows/top25-workflow.yml",
+     "line": 17
+    }
+   ],
+   "via": [],
+   "action": "docker/login-action@v4.8.0",
+   "commit": "8aa5831fb8d48d8f76594c7ddde61ae58019f550",
+   "package": "semver",
+   "version": "7.8.5",
+   "advisories": [
+    "GHSA-rfgr-cjwv-66j6"
+   ],
+   "severity": "MODERATE",
+   "inBundle": true
+  },
+  {
+   "origins": [
+    {
+     "file": ".github/workflows/top25-workflow.yml",
+     "line": 18
+    }
+   ],
+   "via": [],
+   "action": "docker/setup-buildx-action@v4.4.1",
+   "commit": "f87e5991a6d7451dcb8d9637bfbc97413f497069",
+   "package": "@actions/glob",
+   "version": "0.6.1",
+   "advisories": [
+    "GHSA-2gwh-2hvc-7qgh"
+   ],
+   "severity": "MODERATE",
+   "inBundle": true
+  },
+  {
+   "origins": [
+    {
+     "file": ".github/workflows/top25-workflow.yml",
+     "line": 18
+    }
+   ],
+   "via": [],
+   "action": "docker/setup-buildx-action@v4.4.1",
+   "commit": "f87e5991a6d7451dcb8d9637bfbc97413f497069",
+   "package": "brace-expansion",
+   "version": "1.1.18",
+   "advisories": [
+    "GHSA-6j4f-fj2g-mc7p",
+    "GHSA-q2hr-2g5m-vwhr",
+    "GHSA-qhr7-859c-m2p7"
+   ],
+   "severity": "HIGH",
+   "inBundle": false
+  },
+  {
+   "origins": [
+    {
+     "file": ".github/workflows/top25-workflow.yml",
+     "line": 18
+    }
+   ],
+   "via": [],
+   "action": "docker/setup-buildx-action@v4.4.1",
+   "commit": "f87e5991a6d7451dcb8d9637bfbc97413f497069",
+   "package": "brace-expansion",
+   "version": "2.0.1",
+   "advisories": [
+    "GHSA-3jxr-9vmj-r5cp",
+    "GHSA-6j4f-fj2g-mc7p",
+    "GHSA-f886-m6hf-6m8v",
+    "GHSA-mh99-v99m-4gvg",
+    "GHSA-q2hr-2g5m-vwhr",
+    "GHSA-qhr7-859c-m2p7",
+    "GHSA-rgw5-rvv9-x895",
+    "GHSA-v6h2-p8h4-qcjw"
+   ],
+   "severity": "HIGH",
+   "inBundle": null
+  },
+  {
+   "origins": [
+    {
+     "file": ".github/workflows/top25-workflow.yml",
+     "line": 18
+    }
+   ],
+   "via": [],
+   "action": "docker/setup-buildx-action@v4.4.1",
+   "commit": "f87e5991a6d7451dcb8d9637bfbc97413f497069",
+   "package": "brace-expansion",
+   "version": "5.0.6",
+   "advisories": [
+    "GHSA-3jxr-9vmj-r5cp",
+    "GHSA-6j4f-fj2g-mc7p",
+    "GHSA-mh99-v99m-4gvg",
+    "GHSA-q2hr-2g5m-vwhr",
+    "GHSA-qhr7-859c-m2p7",
+    "GHSA-rgw5-rvv9-x895"
+   ],
+   "severity": "HIGH",
+   "inBundle": null
+  },
+  {
+   "origins": [
+    {
+     "file": ".github/workflows/top25-workflow.yml",
+     "line": 18
+    }
+   ],
+   "via": [],
+   "action": "docker/setup-buildx-action@v4.4.1",
+   "commit": "f87e5991a6d7451dcb8d9637bfbc97413f497069",
+   "package": "cross-spawn",
+   "version": "7.0.6",
+   "advisories": [
+    "GHSA-ghv9-86vm-4v8m",
+    "GHSA-m6qr-m48x-3xhh",
+    "GHSA-w3gc-668g-rf8f"
+   ],
+   "severity": "CRITICAL",
+   "inBundle": null
+  },
+  {
+   "origins": [
+    {
+     "file": ".github/workflows/top25-workflow.yml",
+     "line": 18
+    }
+   ],
+   "via": [],
+   "action": "docker/setup-buildx-action@v4.4.1",
+   "commit": "f87e5991a6d7451dcb8d9637bfbc97413f497069",
+   "package": "fast-xml-parser",
+   "version": "5.8.0",
+   "advisories": [
+    "GHSA-474x-hrwr-fgx4",
+    "GHSA-7cfw-w2rf-f3jc"
+   ],
+   "severity": "MODERATE",
+   "inBundle": false
+  },
+  {
+   "origins": [
+    {
+     "file": ".github/workflows/top25-workflow.yml",
+     "line": 18
+    }
+   ],
+   "via": [],
+   "action": "docker/setup-buildx-action@v4.4.1",
+   "commit": "f87e5991a6d7451dcb8d9637bfbc97413f497069",
+   "package": "glob",
+   "version": "10.3.15",
+   "advisories": [
+    "GHSA-3g3m-2fjr-6pw4",
+    "GHSA-5j98-mcp5-4vw2"
+   ],
+   "severity": "HIGH",
+   "inBundle": false
+  },
+  {
+   "origins": [
+    {
+     "file": ".github/workflows/top25-workflow.yml",
+     "line": 18
+    }
+   ],
+   "via": [],
+   "action": "docker/setup-buildx-action@v4.4.1",
+   "commit": "f87e5991a6d7451dcb8d9637bfbc97413f497069",
+   "package": "handlebars",
+   "version": "4.7.9",
+   "advisories": [
+    "GHSA-8r5x-fm3f-whwj",
+    "GHSA-p8wg-vrv2-v86f",
+    "GHSA-xw65-4hp5-5hc7"
+   ],
+   "severity": "CRITICAL",
+   "inBundle": true
+  },
+  {
+   "origins": [
+    {
+     "file": ".github/workflows/top25-workflow.yml",
+     "line": 18
+    }
+   ],
+   "via": [],
+   "action": "docker/setup-buildx-action@v4.4.1",
+   "commit": "f87e5991a6d7451dcb8d9637bfbc97413f497069",
+   "package": "minimatch",
+   "version": "10.2.5",
+   "advisories": [
+    "GHSA-c859-jr93-m5j4",
+    "GHSA-g3hv-75wg-m249"
+   ],
+   "severity": "MODERATE",
+   "inBundle": true
+  },
+  {
+   "origins": [
+    {
+     "file": ".github/workflows/top25-workflow.yml",
+     "line": 18
+    }
+   ],
+   "via": [],
+   "action": "docker/setup-buildx-action@v4.4.1",
+   "commit": "f87e5991a6d7451dcb8d9637bfbc97413f497069",
+   "package": "minimatch",
+   "version": "5.1.6",
+   "advisories": [
+    "GHSA-23c5-xmqv-rm74",
+    "GHSA-3ppc-4f35-3m26",
+    "GHSA-7r86-cg39-jmmj"
+   ],
+   "severity": "HIGH",
+   "inBundle": false
+  },
+  {
+   "origins": [
+    {
+     "file": ".github/workflows/top25-workflow.yml",
+     "line": 18
+    }
+   ],
+   "via": [],
+   "action": "docker/setup-buildx-action@v4.4.1",
+   "commit": "f87e5991a6d7451dcb8d9637bfbc97413f497069",
+   "package": "minimatch",
+   "version": "9.0.4",
+   "advisories": [
+    "GHSA-23c5-xmqv-rm74",
+    "GHSA-3ppc-4f35-3m26",
+    "GHSA-7r86-cg39-jmmj",
+    "GHSA-c859-jr93-m5j4",
+    "GHSA-g3hv-75wg-m249"
+   ],
+   "severity": "HIGH",
+   "inBundle": true
+  },
+  {
+   "origins": [
+    {
+     "file": ".github/workflows/top25-workflow.yml",
+     "line": 18
+    }
+   ],
+   "via": [],
+   "action": "docker/setup-buildx-action@v4.4.1",
+   "commit": "f87e5991a6d7451dcb8d9637bfbc97413f497069",
+   "package": "semver",
+   "version": "7.7.3",
+   "advisories": [
+    "GHSA-rfgr-cjwv-66j6"
+   ],
+   "severity": "MODERATE",
+   "inBundle": true
+  },
+  {
+   "origins": [
+    {
+     "file": ".github/workflows/top25-workflow.yml",
+     "line": 18
+    }
+   ],
+   "via": [],
+   "action": "docker/setup-buildx-action@v4.4.1",
+   "commit": "f87e5991a6d7451dcb8d9637bfbc97413f497069",
+   "package": "semver",
+   "version": "7.8.1",
+   "advisories": [
+    "GHSA-rfgr-cjwv-66j6"
+   ],
+   "severity": "MODERATE",
+   "inBundle": true
+  },
+  {
+   "origins": [
+    {
+     "file": ".github/workflows/top25-workflow.yml",
+     "line": 18
+    }
+   ],
+   "via": [],
+   "action": "docker/setup-buildx-action@v4.4.1",
+   "commit": "f87e5991a6d7451dcb8d9637bfbc97413f497069",
+   "package": "semver",
+   "version": "7.8.5",
+   "advisories": [
+    "GHSA-rfgr-cjwv-66j6"
+   ],
+   "severity": "MODERATE",
+   "inBundle": true
+  },
+  {
+   "origins": [
+    {
+     "file": ".github/workflows/top25-workflow.yml",
+     "line": 18
+    }
+   ],
+   "via": [],
+   "action": "docker/setup-buildx-action@v4.4.1",
+   "commit": "f87e5991a6d7451dcb8d9637bfbc97413f497069",
+   "package": "undici",
+   "version": "6.28.0",
+   "advisories": [
+    "GHSA-2m5v-pch6-74hx",
+    "GHSA-3wwx-pv8p-q78v",
+    "GHSA-4qv8-2p9j-2685",
+    "GHSA-9fm3-97px-rjf6",
+    "GHSA-qrxm-fqhp-jwvm",
+    "GHSA-r53p-7pc4-xj5r",
+    "GHSA-rfgv-xxqx-mfg5",
+    "GHSA-xjj6-f33q-929c"
+   ],
+   "severity": "HIGH",
+   "inBundle": true
+  },
+  {
+   "origins": [
+    {
+     "file": ".github/workflows/top25-workflow.yml",
+     "line": 19
+    }
+   ],
+   "via": [],
+   "action": "docker/build-push-action@v7.4.0",
+   "commit": "c3c9e263c25d99ce0380d002d59b67737d91b0dc",
+   "package": "@actions/glob",
+   "version": "0.6.1",
+   "advisories": [
+    "GHSA-2gwh-2hvc-7qgh"
+   ],
+   "severity": "MODERATE",
+   "inBundle": true
+  },
+  {
+   "origins": [
+    {
+     "file": ".github/workflows/top25-workflow.yml",
+     "line": 19
+    }
+   ],
+   "via": [],
+   "action": "docker/build-push-action@v7.4.0",
+   "commit": "c3c9e263c25d99ce0380d002d59b67737d91b0dc",
+   "package": "brace-expansion",
+   "version": "1.1.18",
+   "advisories": [
+    "GHSA-6j4f-fj2g-mc7p",
+    "GHSA-q2hr-2g5m-vwhr",
+    "GHSA-qhr7-859c-m2p7"
+   ],
+   "severity": "HIGH",
+   "inBundle": false
+  },
+  {
+   "origins": [
+    {
+     "file": ".github/workflows/top25-workflow.yml",
+     "line": 19
+    }
+   ],
+   "via": [],
+   "action": "docker/build-push-action@v7.4.0",
+   "commit": "c3c9e263c25d99ce0380d002d59b67737d91b0dc",
+   "package": "brace-expansion",
+   "version": "2.0.2",
+   "advisories": [
+    "GHSA-3jxr-9vmj-r5cp",
+    "GHSA-6j4f-fj2g-mc7p",
+    "GHSA-f886-m6hf-6m8v",
+    "GHSA-mh99-v99m-4gvg",
+    "GHSA-q2hr-2g5m-vwhr",
+    "GHSA-qhr7-859c-m2p7",
+    "GHSA-rgw5-rvv9-x895"
+   ],
+   "severity": "HIGH",
+   "inBundle": null
+  },
+  {
+   "origins": [
+    {
+     "file": ".github/workflows/top25-workflow.yml",
+     "line": 19
+    }
+   ],
+   "via": [],
+   "action": "docker/build-push-action@v7.4.0",
+   "commit": "c3c9e263c25d99ce0380d002d59b67737d91b0dc",
+   "package": "brace-expansion",
+   "version": "5.0.6",
+   "advisories": [
+    "GHSA-3jxr-9vmj-r5cp",
+    "GHSA-6j4f-fj2g-mc7p",
+    "GHSA-mh99-v99m-4gvg",
+    "GHSA-q2hr-2g5m-vwhr",
+    "GHSA-qhr7-859c-m2p7",
+    "GHSA-rgw5-rvv9-x895"
+   ],
+   "severity": "HIGH",
+   "inBundle": null
+  },
+  {
+   "origins": [
+    {
+     "file": ".github/workflows/top25-workflow.yml",
+     "line": 19
+    }
+   ],
+   "via": [],
+   "action": "docker/build-push-action@v7.4.0",
+   "commit": "c3c9e263c25d99ce0380d002d59b67737d91b0dc",
+   "package": "cross-spawn",
+   "version": "7.0.6",
+   "advisories": [
+    "GHSA-ghv9-86vm-4v8m",
+    "GHSA-m6qr-m48x-3xhh",
+    "GHSA-w3gc-668g-rf8f"
+   ],
+   "severity": "CRITICAL",
+   "inBundle": null
+  },
+  {
+   "origins": [
+    {
+     "file": ".github/workflows/top25-workflow.yml",
+     "line": 19
+    }
+   ],
+   "via": [],
+   "action": "docker/build-push-action@v7.4.0",
+   "commit": "c3c9e263c25d99ce0380d002d59b67737d91b0dc",
+   "package": "fast-xml-parser",
+   "version": "5.8.0",
+   "advisories": [
+    "GHSA-474x-hrwr-fgx4",
+    "GHSA-7cfw-w2rf-f3jc"
+   ],
+   "severity": "MODERATE",
+   "inBundle": false
+  },
+  {
+   "origins": [
+    {
+     "file": ".github/workflows/top25-workflow.yml",
+     "line": 19
+    }
+   ],
+   "via": [],
+   "action": "docker/build-push-action@v7.4.0",
+   "commit": "c3c9e263c25d99ce0380d002d59b67737d91b0dc",
+   "package": "glob",
+   "version": "10.5.0",
+   "advisories": [
+    "GHSA-3g3m-2fjr-6pw4"
+   ],
+   "severity": "MODERATE",
+   "inBundle": true
+  },
+  {
+   "origins": [
+    {
+     "file": ".github/workflows/top25-workflow.yml",
+     "line": 19
+    }
+   ],
+   "via": [],
+   "action": "docker/build-push-action@v7.4.0",
+   "commit": "c3c9e263c25d99ce0380d002d59b67737d91b0dc",
+   "package": "handlebars",
+   "version": "4.7.9",
+   "advisories": [
+    "GHSA-8r5x-fm3f-whwj",
+    "GHSA-p8wg-vrv2-v86f",
+    "GHSA-xw65-4hp5-5hc7"
+   ],
+   "severity": "CRITICAL",
+   "inBundle": true
+  },
+  {
+   "origins": [
+    {
+     "file": ".github/workflows/top25-workflow.yml",
+     "line": 19
+    }
+   ],
+   "via": [],
+   "action": "docker/build-push-action@v7.4.0",
+   "commit": "c3c9e263c25d99ce0380d002d59b67737d91b0dc",
+   "package": "minimatch",
+   "version": "10.2.5",
+   "advisories": [
+    "GHSA-c859-jr93-m5j4",
+    "GHSA-g3hv-75wg-m249"
+   ],
+   "severity": "MODERATE",
+   "inBundle": true
+  },
+  {
+   "origins": [
+    {
+     "file": ".github/workflows/top25-workflow.yml",
+     "line": 19
+    }
+   ],
+   "via": [],
+   "action": "docker/build-push-action@v7.4.0",
+   "commit": "c3c9e263c25d99ce0380d002d59b67737d91b0dc",
+   "package": "minimatch",
+   "version": "5.1.6",
+   "advisories": [
+    "GHSA-23c5-xmqv-rm74",
+    "GHSA-3ppc-4f35-3m26",
+    "GHSA-7r86-cg39-jmmj"
+   ],
+   "severity": "HIGH",
+   "inBundle": false
+  },
+  {
+   "origins": [
+    {
+     "file": ".github/workflows/top25-workflow.yml",
+     "line": 19
+    }
+   ],
+   "via": [],
+   "action": "docker/build-push-action@v7.4.0",
+   "commit": "c3c9e263c25d99ce0380d002d59b67737d91b0dc",
+   "package": "minimatch",
+   "version": "9.0.9",
+   "advisories": [
+    "GHSA-c859-jr93-m5j4",
+    "GHSA-g3hv-75wg-m249"
+   ],
+   "severity": "MODERATE",
+   "inBundle": true
+  },
+  {
+   "origins": [
+    {
+     "file": ".github/workflows/top25-workflow.yml",
+     "line": 19
+    }
+   ],
+   "via": [],
+   "action": "docker/build-push-action@v7.4.0",
+   "commit": "c3c9e263c25d99ce0380d002d59b67737d91b0dc",
+   "package": "semver",
+   "version": "7.7.3",
+   "advisories": [
+    "GHSA-rfgr-cjwv-66j6"
+   ],
+   "severity": "MODERATE",
+   "inBundle": true
+  },
+  {
+   "origins": [
+    {
+     "file": ".github/workflows/top25-workflow.yml",
+     "line": 19
+    }
+   ],
+   "via": [],
+   "action": "docker/build-push-action@v7.4.0",
+   "commit": "c3c9e263c25d99ce0380d002d59b67737d91b0dc",
+   "package": "semver",
+   "version": "7.8.1",
+   "advisories": [
+    "GHSA-rfgr-cjwv-66j6"
+   ],
+   "severity": "MODERATE",
+   "inBundle": true
+  },
+  {
+   "origins": [
+    {
+     "file": ".github/workflows/top25-workflow.yml",
+     "line": 19
+    }
+   ],
+   "via": [],
+   "action": "docker/build-push-action@v7.4.0",
+   "commit": "c3c9e263c25d99ce0380d002d59b67737d91b0dc",
+   "package": "semver",
+   "version": "7.8.5",
+   "advisories": [
+    "GHSA-rfgr-cjwv-66j6"
+   ],
+   "severity": "MODERATE",
+   "inBundle": true
+  },
+  {
+   "origins": [
+    {
+     "file": ".github/workflows/top25-workflow.yml",
+     "line": 19
+    }
+   ],
+   "via": [],
+   "action": "docker/build-push-action@v7.4.0",
+   "commit": "c3c9e263c25d99ce0380d002d59b67737d91b0dc",
+   "package": "undici",
+   "version": "6.28.0",
+   "advisories": [
+    "GHSA-2m5v-pch6-74hx",
+    "GHSA-3wwx-pv8p-q78v",
+    "GHSA-4qv8-2p9j-2685",
+    "GHSA-9fm3-97px-rjf6",
+    "GHSA-qrxm-fqhp-jwvm",
+    "GHSA-r53p-7pc4-xj5r",
+    "GHSA-rfgv-xxqx-mfg5",
+    "GHSA-xjj6-f33q-929c"
+   ],
+   "severity": "HIGH",
+   "inBundle": true
+  },
+  {
+   "origins": [
+    {
+     "file": ".github/workflows/top25-workflow.yml",
+     "line": 20
+    }
+   ],
+   "via": [],
+   "action": "docker/metadata-action@v6.2.0",
+   "commit": "dc802804100637a589fabce1cb79ff13a1411302",
+   "package": "@actions/glob",
+   "version": "0.6.1",
+   "advisories": [
+    "GHSA-2gwh-2hvc-7qgh"
+   ],
+   "severity": "MODERATE",
+   "inBundle": true
+  },
+  {
+   "origins": [
+    {
+     "file": ".github/workflows/top25-workflow.yml",
+     "line": 20
+    }
+   ],
+   "via": [],
+   "action": "docker/metadata-action@v6.2.0",
+   "commit": "dc802804100637a589fabce1cb79ff13a1411302",
+   "package": "brace-expansion",
+   "version": "1.1.14",
+   "advisories": [
+    "GHSA-3jxr-9vmj-r5cp",
+    "GHSA-6j4f-fj2g-mc7p",
+    "GHSA-mh99-v99m-4gvg",
+    "GHSA-q2hr-2g5m-vwhr",
+    "GHSA-qhr7-859c-m2p7",
+    "GHSA-rgw5-rvv9-x895"
+   ],
+   "severity": "HIGH",
+   "inBundle": null
+  },
+  {
+   "origins": [
+    {
+     "file": ".github/workflows/top25-workflow.yml",
+     "line": 20
+    }
+   ],
+   "via": [],
+   "action": "docker/metadata-action@v6.2.0",
+   "commit": "dc802804100637a589fabce1cb79ff13a1411302",
+   "package": "brace-expansion",
+   "version": "2.0.2",
+   "advisories": [
+    "GHSA-3jxr-9vmj-r5cp",
+    "GHSA-6j4f-fj2g-mc7p",
+    "GHSA-f886-m6hf-6m8v",
+    "GHSA-mh99-v99m-4gvg",
+    "GHSA-q2hr-2g5m-vwhr",
+    "GHSA-qhr7-859c-m2p7",
+    "GHSA-rgw5-rvv9-x895"
+   ],
+   "severity": "HIGH",
+   "inBundle": null
+  },
+  {
+   "origins": [
+    {
+     "file": ".github/workflows/top25-workflow.yml",
+     "line": 20
+    }
+   ],
+   "via": [],
+   "action": "docker/metadata-action@v6.2.0",
+   "commit": "dc802804100637a589fabce1cb79ff13a1411302",
+   "package": "brace-expansion",
+   "version": "5.0.7",
+   "advisories": [
+    "GHSA-6j4f-fj2g-mc7p",
+    "GHSA-mh99-v99m-4gvg",
+    "GHSA-q2hr-2g5m-vwhr",
+    "GHSA-qhr7-859c-m2p7",
+    "GHSA-rgw5-rvv9-x895"
+   ],
+   "severity": "HIGH",
+   "inBundle": null
+  },
+  {
+   "origins": [
+    {
+     "file": ".github/workflows/top25-workflow.yml",
+     "line": 20
+    }
+   ],
+   "via": [],
+   "action": "docker/metadata-action@v6.2.0",
+   "commit": "dc802804100637a589fabce1cb79ff13a1411302",
+   "package": "cross-spawn",
+   "version": "7.0.5",
+   "advisories": [
+    "GHSA-ghv9-86vm-4v8m",
+    "GHSA-m6qr-m48x-3xhh",
+    "GHSA-w3gc-668g-rf8f"
+   ],
+   "severity": "CRITICAL",
+   "inBundle": null
+  },
+  {
+   "origins": [
+    {
+     "file": ".github/workflows/top25-workflow.yml",
+     "line": 20
+    }
+   ],
+   "via": [],
+   "action": "docker/metadata-action@v6.2.0",
+   "commit": "dc802804100637a589fabce1cb79ff13a1411302",
+   "package": "csv-parse",
+   "version": "7.0.0",
+   "advisories": [
+    "GHSA-8cw4-87c7-c6xx"
+   ],
+   "severity": "MODERATE",
+   "inBundle": true
+  },
+  {
+   "origins": [
+    {
+     "file": ".github/workflows/top25-workflow.yml",
+     "line": 20
+    }
+   ],
+   "via": [],
+   "action": "docker/metadata-action@v6.2.0",
+   "commit": "dc802804100637a589fabce1cb79ff13a1411302",
+   "package": "fast-xml-parser",
+   "version": "5.8.0",
+   "advisories": [
+    "GHSA-474x-hrwr-fgx4",
+    "GHSA-7cfw-w2rf-f3jc"
+   ],
+   "severity": "MODERATE",
+   "inBundle": false
+  },
+  {
+   "origins": [
+    {
+     "file": ".github/workflows/top25-workflow.yml",
+     "line": 20
+    }
+   ],
+   "via": [],
+   "action": "docker/metadata-action@v6.2.0",
+   "commit": "dc802804100637a589fabce1cb79ff13a1411302",
+   "package": "glob",
+   "version": "10.5.0",
+   "advisories": [
+    "GHSA-3g3m-2fjr-6pw4"
+   ],
+   "severity": "MODERATE",
+   "inBundle": false
+  },
+  {
+   "origins": [
+    {
+     "file": ".github/workflows/top25-workflow.yml",
+     "line": 20
+    }
+   ],
+   "via": [],
+   "action": "docker/metadata-action@v6.2.0",
+   "commit": "dc802804100637a589fabce1cb79ff13a1411302",
+   "package": "handlebars",
+   "version": "4.7.9",
+   "advisories": [
+    "GHSA-8r5x-fm3f-whwj",
+    "GHSA-p8wg-vrv2-v86f",
+    "GHSA-xw65-4hp5-5hc7"
+   ],
+   "severity": "CRITICAL",
+   "inBundle": true
+  },
+  {
+   "origins": [
+    {
+     "file": ".github/workflows/top25-workflow.yml",
+     "line": 20
+    }
+   ],
+   "via": [],
+   "action": "docker/metadata-action@v6.2.0",
+   "commit": "dc802804100637a589fabce1cb79ff13a1411302",
+   "package": "js-yaml",
+   "version": "5.2.0",
+   "advisories": [
+    "GHSA-724g-mxrg-4qvm",
+    "GHSA-pm4m-ph32-ghv5",
+    "GHSA-r3ph-w7gj-g6xm"
+   ],
+   "severity": "HIGH",
+   "inBundle": false
+  },
+  {
+   "origins": [
+    {
+     "file": ".github/workflows/top25-workflow.yml",
+     "line": 20
+    }
+   ],
+   "via": [],
+   "action": "docker/metadata-action@v6.2.0",
+   "commit": "dc802804100637a589fabce1cb79ff13a1411302",
+   "package": "minimatch",
+   "version": "10.2.5",
+   "advisories": [
+    "GHSA-c859-jr93-m5j4",
+    "GHSA-g3hv-75wg-m249"
+   ],
+   "severity": "MODERATE",
+   "inBundle": true
+  },
+  {
+   "origins": [
+    {
+     "file": ".github/workflows/top25-workflow.yml",
+     "line": 20
+    }
+   ],
+   "via": [],
+   "action": "docker/metadata-action@v6.2.0",
+   "commit": "dc802804100637a589fabce1cb79ff13a1411302",
+   "package": "minimatch",
+   "version": "3.1.2",
+   "advisories": [
+    "GHSA-23c5-xmqv-rm74",
+    "GHSA-3ppc-4f35-3m26",
+    "GHSA-7r86-cg39-jmmj"
+   ],
+   "severity": "HIGH",
+   "inBundle": false
+  },
+  {
+   "origins": [
+    {
+     "file": ".github/workflows/top25-workflow.yml",
+     "line": 20
+    }
+   ],
+   "via": [],
+   "action": "docker/metadata-action@v6.2.0",
+   "commit": "dc802804100637a589fabce1cb79ff13a1411302",
+   "package": "minimatch",
+   "version": "5.1.6",
+   "advisories": [
+    "GHSA-23c5-xmqv-rm74",
+    "GHSA-3ppc-4f35-3m26",
+    "GHSA-7r86-cg39-jmmj"
+   ],
+   "severity": "HIGH",
+   "inBundle": false
+  },
+  {
+   "origins": [
+    {
+     "file": ".github/workflows/top25-workflow.yml",
+     "line": 20
+    }
+   ],
+   "via": [],
+   "action": "docker/metadata-action@v6.2.0",
+   "commit": "dc802804100637a589fabce1cb79ff13a1411302",
+   "package": "minimatch",
+   "version": "9.0.9",
+   "advisories": [
+    "GHSA-c859-jr93-m5j4",
+    "GHSA-g3hv-75wg-m249"
+   ],
+   "severity": "MODERATE",
+   "inBundle": true
+  },
+  {
+   "origins": [
+    {
+     "file": ".github/workflows/top25-workflow.yml",
+     "line": 20
+    }
+   ],
+   "via": [],
+   "action": "docker/metadata-action@v6.2.0",
+   "commit": "dc802804100637a589fabce1cb79ff13a1411302",
+   "package": "moment",
+   "version": "2.30.1",
+   "advisories": [
+    "GHSA-4p3w-j4w9-5jqw"
+   ],
+   "severity": "MODERATE",
+   "inBundle": false
+  },
+  {
+   "origins": [
+    {
+     "file": ".github/workflows/top25-workflow.yml",
+     "line": 20
+    }
+   ],
+   "via": [],
+   "action": "docker/metadata-action@v6.2.0",
+   "commit": "dc802804100637a589fabce1cb79ff13a1411302",
+   "package": "semver",
+   "version": "7.7.3",
+   "advisories": [
+    "GHSA-rfgr-cjwv-66j6"
+   ],
+   "severity": "MODERATE",
+   "inBundle": true
+  },
+  {
+   "origins": [
+    {
+     "file": ".github/workflows/top25-workflow.yml",
+     "line": 20
+    }
+   ],
+   "via": [],
+   "action": "docker/metadata-action@v6.2.0",
+   "commit": "dc802804100637a589fabce1cb79ff13a1411302",
+   "package": "semver",
+   "version": "7.8.1",
+   "advisories": [
+    "GHSA-rfgr-cjwv-66j6"
+   ],
+   "severity": "MODERATE",
+   "inBundle": true
+  },
+  {
+   "origins": [
+    {
+     "file": ".github/workflows/top25-workflow.yml",
+     "line": 20
+    }
+   ],
+   "via": [],
+   "action": "docker/metadata-action@v6.2.0",
+   "commit": "dc802804100637a589fabce1cb79ff13a1411302",
+   "package": "semver",
+   "version": "7.8.5",
+   "advisories": [
+    "GHSA-rfgr-cjwv-66j6"
+   ],
+   "severity": "MODERATE",
+   "inBundle": true
+  },
+  {
+   "origins": [
+    {
+     "file": ".github/workflows/top25-workflow.yml",
+     "line": 20
+    }
+   ],
+   "via": [],
+   "action": "docker/metadata-action@v6.2.0",
+   "commit": "dc802804100637a589fabce1cb79ff13a1411302",
+   "package": "undici",
+   "version": "6.27.0",
+   "advisories": [
+    "GHSA-2m5v-pch6-74hx",
+    "GHSA-3wwx-pv8p-q78v",
+    "GHSA-4qv8-2p9j-2685",
+    "GHSA-8xcm-r25x-g524",
+    "GHSA-9fm3-97px-rjf6",
+    "GHSA-m8rv-5g2x-5cg5",
+    "GHSA-qrxm-fqhp-jwvm",
+    "GHSA-r53p-7pc4-xj5r",
+    "GHSA-rfgv-xxqx-mfg5",
+    "GHSA-v3r7-h72x-cjcm",
+    "GHSA-xjj6-f33q-929c"
+   ],
+   "severity": "HIGH",
+   "inBundle": true
+  },
+  {
+   "origins": [
+    {
+     "file": ".github/workflows/top25-workflow.yml",
+     "line": 21
+    }
+   ],
+   "via": [],
+   "action": "docker/setup-qemu-action@v4.4.0",
+   "commit": "99012661954931238ded8c8b007157a8430204e1",
+   "package": "@actions/glob",
+   "version": "0.6.1",
+   "advisories": [
+    "GHSA-2gwh-2hvc-7qgh"
+   ],
+   "severity": "MODERATE",
+   "inBundle": true
+  },
+  {
+   "origins": [
+    {
+     "file": ".github/workflows/top25-workflow.yml",
+     "line": 21
+    }
+   ],
+   "via": [],
+   "action": "docker/setup-qemu-action@v4.4.0",
+   "commit": "99012661954931238ded8c8b007157a8430204e1",
+   "package": "brace-expansion",
+   "version": "1.1.18",
+   "advisories": [
+    "GHSA-6j4f-fj2g-mc7p",
+    "GHSA-q2hr-2g5m-vwhr",
+    "GHSA-qhr7-859c-m2p7"
+   ],
+   "severity": "HIGH",
+   "inBundle": false
+  },
+  {
+   "origins": [
+    {
+     "file": ".github/workflows/top25-workflow.yml",
+     "line": 21
+    }
+   ],
+   "via": [],
+   "action": "docker/setup-qemu-action@v4.4.0",
+   "commit": "99012661954931238ded8c8b007157a8430204e1",
+   "package": "brace-expansion",
+   "version": "2.0.2",
+   "advisories": [
+    "GHSA-3jxr-9vmj-r5cp",
+    "GHSA-6j4f-fj2g-mc7p",
+    "GHSA-f886-m6hf-6m8v",
+    "GHSA-mh99-v99m-4gvg",
+    "GHSA-q2hr-2g5m-vwhr",
+    "GHSA-qhr7-859c-m2p7",
+    "GHSA-rgw5-rvv9-x895"
+   ],
+   "severity": "HIGH",
+   "inBundle": null
+  },
+  {
+   "origins": [
+    {
+     "file": ".github/workflows/top25-workflow.yml",
+     "line": 21
+    }
+   ],
+   "via": [],
+   "action": "docker/setup-qemu-action@v4.4.0",
+   "commit": "99012661954931238ded8c8b007157a8430204e1",
+   "package": "brace-expansion",
+   "version": "5.0.7",
+   "advisories": [
+    "GHSA-6j4f-fj2g-mc7p",
+    "GHSA-mh99-v99m-4gvg",
+    "GHSA-q2hr-2g5m-vwhr",
+    "GHSA-qhr7-859c-m2p7",
+    "GHSA-rgw5-rvv9-x895"
+   ],
+   "severity": "HIGH",
+   "inBundle": null
+  },
+  {
+   "origins": [
+    {
+     "file": ".github/workflows/top25-workflow.yml",
+     "line": 21
+    }
+   ],
+   "via": [],
+   "action": "docker/setup-qemu-action@v4.4.0",
+   "commit": "99012661954931238ded8c8b007157a8430204e1",
+   "package": "cross-spawn",
+   "version": "7.0.6",
+   "advisories": [
+    "GHSA-ghv9-86vm-4v8m",
+    "GHSA-m6qr-m48x-3xhh",
+    "GHSA-w3gc-668g-rf8f"
+   ],
+   "severity": "CRITICAL",
+   "inBundle": null
+  },
+  {
+   "origins": [
+    {
+     "file": ".github/workflows/top25-workflow.yml",
+     "line": 21
+    }
+   ],
+   "via": [],
+   "action": "docker/setup-qemu-action@v4.4.0",
+   "commit": "99012661954931238ded8c8b007157a8430204e1",
+   "package": "fast-xml-parser",
+   "version": "5.8.0",
+   "advisories": [
+    "GHSA-474x-hrwr-fgx4",
+    "GHSA-7cfw-w2rf-f3jc"
+   ],
+   "severity": "MODERATE",
+   "inBundle": false
+  },
+  {
+   "origins": [
+    {
+     "file": ".github/workflows/top25-workflow.yml",
+     "line": 21
+    }
+   ],
+   "via": [],
+   "action": "docker/setup-qemu-action@v4.4.0",
+   "commit": "99012661954931238ded8c8b007157a8430204e1",
+   "package": "glob",
+   "version": "10.5.0",
+   "advisories": [
+    "GHSA-3g3m-2fjr-6pw4"
+   ],
+   "severity": "MODERATE",
+   "inBundle": false
+  },
+  {
+   "origins": [
+    {
+     "file": ".github/workflows/top25-workflow.yml",
+     "line": 21
+    }
+   ],
+   "via": [],
+   "action": "docker/setup-qemu-action@v4.4.0",
+   "commit": "99012661954931238ded8c8b007157a8430204e1",
+   "package": "handlebars",
+   "version": "4.7.9",
+   "advisories": [
+    "GHSA-8r5x-fm3f-whwj",
+    "GHSA-p8wg-vrv2-v86f",
+    "GHSA-xw65-4hp5-5hc7"
+   ],
+   "severity": "CRITICAL",
+   "inBundle": true
+  },
+  {
+   "origins": [
+    {
+     "file": ".github/workflows/top25-workflow.yml",
+     "line": 21
+    }
+   ],
+   "via": [],
+   "action": "docker/setup-qemu-action@v4.4.0",
+   "commit": "99012661954931238ded8c8b007157a8430204e1",
+   "package": "minimatch",
+   "version": "10.2.5",
+   "advisories": [
+    "GHSA-c859-jr93-m5j4",
+    "GHSA-g3hv-75wg-m249"
+   ],
+   "severity": "MODERATE",
+   "inBundle": false
+  },
+  {
+   "origins": [
+    {
+     "file": ".github/workflows/top25-workflow.yml",
+     "line": 21
+    }
+   ],
+   "via": [],
+   "action": "docker/setup-qemu-action@v4.4.0",
+   "commit": "99012661954931238ded8c8b007157a8430204e1",
+   "package": "minimatch",
+   "version": "3.1.2",
+   "advisories": [
+    "GHSA-23c5-xmqv-rm74",
+    "GHSA-3ppc-4f35-3m26",
+    "GHSA-7r86-cg39-jmmj"
+   ],
+   "severity": "HIGH",
+   "inBundle": false
+  },
+  {
+   "origins": [
+    {
+     "file": ".github/workflows/top25-workflow.yml",
+     "line": 21
+    }
+   ],
+   "via": [],
+   "action": "docker/setup-qemu-action@v4.4.0",
+   "commit": "99012661954931238ded8c8b007157a8430204e1",
+   "package": "minimatch",
+   "version": "5.1.6",
+   "advisories": [
+    "GHSA-23c5-xmqv-rm74",
+    "GHSA-3ppc-4f35-3m26",
+    "GHSA-7r86-cg39-jmmj"
+   ],
+   "severity": "HIGH",
+   "inBundle": false
+  },
+  {
+   "origins": [
+    {
+     "file": ".github/workflows/top25-workflow.yml",
+     "line": 21
+    }
+   ],
+   "via": [],
+   "action": "docker/setup-qemu-action@v4.4.0",
+   "commit": "99012661954931238ded8c8b007157a8430204e1",
+   "package": "minimatch",
+   "version": "9.0.9",
+   "advisories": [
+    "GHSA-c859-jr93-m5j4",
+    "GHSA-g3hv-75wg-m249"
+   ],
+   "severity": "MODERATE",
+   "inBundle": false
+  },
+  {
+   "origins": [
+    {
+     "file": ".github/workflows/top25-workflow.yml",
+     "line": 21
+    }
+   ],
+   "via": [],
+   "action": "docker/setup-qemu-action@v4.4.0",
+   "commit": "99012661954931238ded8c8b007157a8430204e1",
+   "package": "semver",
+   "version": "7.7.3",
+   "advisories": [
+    "GHSA-rfgr-cjwv-66j6"
+   ],
+   "severity": "MODERATE",
+   "inBundle": true
+  },
+  {
+   "origins": [
+    {
+     "file": ".github/workflows/top25-workflow.yml",
+     "line": 21
+    }
+   ],
+   "via": [],
+   "action": "docker/setup-qemu-action@v4.4.0",
+   "commit": "99012661954931238ded8c8b007157a8430204e1",
+   "package": "semver",
+   "version": "7.7.4",
+   "advisories": [
+    "GHSA-rfgr-cjwv-66j6"
+   ],
+   "severity": "MODERATE",
+   "inBundle": true
+  },
+  {
+   "origins": [
+    {
+     "file": ".github/workflows/top25-workflow.yml",
+     "line": 21
+    }
+   ],
+   "via": [],
+   "action": "docker/setup-qemu-action@v4.4.0",
+   "commit": "99012661954931238ded8c8b007157a8430204e1",
+   "package": "semver",
+   "version": "7.8.5",
+   "advisories": [
+    "GHSA-rfgr-cjwv-66j6"
+   ],
+   "severity": "MODERATE",
+   "inBundle": true
+  },
+  {
+   "origins": [
+    {
+     "file": ".github/workflows/top25-workflow.yml",
+     "line": 21
+    }
+   ],
+   "via": [],
+   "action": "docker/setup-qemu-action@v4.4.0",
+   "commit": "99012661954931238ded8c8b007157a8430204e1",
+   "package": "undici",
+   "version": "6.28.0",
+   "advisories": [
+    "GHSA-2m5v-pch6-74hx",
+    "GHSA-3wwx-pv8p-q78v",
+    "GHSA-4qv8-2p9j-2685",
+    "GHSA-9fm3-97px-rjf6",
+    "GHSA-qrxm-fqhp-jwvm",
+    "GHSA-r53p-7pc4-xj5r",
+    "GHSA-rfgv-xxqx-mfg5",
+    "GHSA-xjj6-f33q-929c"
+   ],
+   "severity": "HIGH",
+   "inBundle": true
+  },
+  {
+   "origins": [
+    {
+     "file": ".github/workflows/top25-workflow.yml",
+     "line": 24
+    }
+   ],
+   "via": [],
+   "action": "softprops/action-gh-release@v3.1.1",
+   "commit": "4b16ca36ffa01f3b44351ceb81325d21f48602d5",
+   "package": "minimatch",
+   "version": "11.0.13",
+   "advisories": [
+    "GHSA-p9q2-3w37-w9wr"
+   ],
+   "severity": "MODERATE",
+   "inBundle": false
+  },
+  {
+   "origins": [
+    {
+     "file": ".github/workflows/top25-workflow.yml",
+     "line": 27
+    }
+   ],
+   "via": [],
+   "action": "google-github-actions/auth@v3.1.0",
+   "commit": "9f7340860df7cdfaba9f643d21e26ff0024a5e77",
+   "package": "@fastify/busboy",
+   "version": "2.1.1",
+   "advisories": [
+    "GHSA-gxm5-99cw-xjw9",
+    "GHSA-x8mw-p69m-v3mx"
+   ],
+   "severity": "HIGH",
+   "inBundle": true
+  },
+  {
+   "origins": [
+    {
+     "file": ".github/workflows/top25-workflow.yml",
+     "line": 27
+    }
+   ],
+   "via": [],
+   "action": "google-github-actions/auth@v3.1.0",
+   "commit": "9f7340860df7cdfaba9f643d21e26ff0024a5e77",
+   "package": "undici",
+   "version": "5.29.0",
+   "advisories": [
+    "GHSA-2m5v-pch6-74hx",
+    "GHSA-2mjp-6q6p-2qxm",
+    "GHSA-35p6-xmwp-9g52",
+    "GHSA-4992-7rv2-5pvq",
+    "GHSA-8xcm-r25x-g524",
+    "GHSA-9fm3-97px-rjf6",
+    "GHSA-g8m3-5g58-fq7m",
+    "GHSA-g9mf-h72j-4rw9",
+    "GHSA-m8rv-5g2x-5cg5",
+    "GHSA-p88m-4jfj-68fv",
+    "GHSA-qrxm-fqhp-jwvm",
+    "GHSA-r53p-7pc4-xj5r",
+    "GHSA-v3r7-h72x-cjcm",
+    "GHSA-v9p9-hfj2-hcw8",
+    "GHSA-vrm6-8vpv-qv8q",
+    "GHSA-vxpw-j846-p89q"
+   ],
+   "severity": "HIGH",
+   "inBundle": true
+  },
+  {
+   "origins": [
+    {
+     "file": ".github/workflows/top25-workflow.yml",
+     "line": 27
+    }
+   ],
+   "via": [],
+   "action": "google-github-actions/auth@v3.1.0",
+   "commit": "9f7340860df7cdfaba9f643d21e26ff0024a5e77",
+   "package": "yaml",
+   "version": "2.8.1",
+   "advisories": [
+    "GHSA-48c2-rrv3-qjmp"
+   ],
+   "severity": "MODERATE",
+   "inBundle": true
+  },
+  {
+   "origins": [
+    {
+     "file": ".github/workflows/top25-workflow.yml",
+     "line": 28
+    }
+   ],
+   "via": [],
+   "action": "dorny/paths-filter@v4.0.3",
+   "commit": "ceb8a2b8f2d89434be7ff52d3de7ec3738c5cc9d",
+   "package": "@fastify/busboy",
+   "version": "2.1.0",
+   "advisories": [
+    "GHSA-gxm5-99cw-xjw9",
+    "GHSA-x8mw-p69m-v3mx"
+   ],
+   "severity": "HIGH",
+   "inBundle": true
+  },
+  {
+   "origins": [
+    {
+     "file": ".github/workflows/top25-workflow.yml",
+     "line": 28
+    }
+   ],
+   "via": [],
+   "action": "dorny/paths-filter@v4.0.3",
+   "commit": "ceb8a2b8f2d89434be7ff52d3de7ec3738c5cc9d",
+   "package": "@octokit/plugin-paginate-rest",
+   "version": "9.1.5",
+   "advisories": [
+    "GHSA-h5c3-5r3r-rr8q"
+   ],
+   "severity": "MODERATE",
+   "inBundle": true
+  },
+  {
+   "origins": [
+    {
+     "file": ".github/workflows/top25-workflow.yml",
+     "line": 28
+    }
+   ],
+   "via": [],
+   "action": "dorny/paths-filter@v4.0.3",
+   "commit": "ceb8a2b8f2d89434be7ff52d3de7ec3738c5cc9d",
+   "package": "@octokit/request",
+   "version": "8.1.6",
+   "advisories": [
+    "GHSA-rmvr-2pp2-xj38"
+   ],
+   "severity": "MODERATE",
+   "inBundle": true
+  },
+  {
+   "origins": [
+    {
+     "file": ".github/workflows/top25-workflow.yml",
+     "line": 28
+    }
+   ],
+   "via": [],
+   "action": "dorny/paths-filter@v4.0.3",
+   "commit": "ceb8a2b8f2d89434be7ff52d3de7ec3738c5cc9d",
+   "package": "@octokit/request-error",
+   "version": "5.0.1",
+   "advisories": [
+    "GHSA-xx4v-prfh-6cgc"
+   ],
+   "severity": "MODERATE",
+   "inBundle": true
+  },
+  {
+   "origins": [
+    {
+     "file": ".github/workflows/top25-workflow.yml",
+     "line": 28
+    }
+   ],
+   "via": [],
+   "action": "dorny/paths-filter@v4.0.3",
+   "commit": "ceb8a2b8f2d89434be7ff52d3de7ec3738c5cc9d",
+   "package": "picomatch",
+   "version": "2.3.1",
+   "advisories": [
+    "GHSA-3v7f-55p6-f55p",
+    "GHSA-c2c7-rcm5-vvqj"
+   ],
+   "severity": "HIGH",
+   "inBundle": true
+  },
+  {
+   "origins": [
+    {
+     "file": ".github/workflows/top25-workflow.yml",
+     "line": 28
+    }
+   ],
+   "via": [],
+   "action": "dorny/paths-filter@v4.0.3",
+   "commit": "ceb8a2b8f2d89434be7ff52d3de7ec3738c5cc9d",
+   "package": "undici",
+   "version": "5.28.2",
+   "advisories": [
+    "GHSA-2m5v-pch6-74hx",
+    "GHSA-2mjp-6q6p-2qxm",
+    "GHSA-35p6-xmwp-9g52",
+    "GHSA-3787-6prv-h9w3",
+    "GHSA-4992-7rv2-5pvq",
+    "GHSA-8xcm-r25x-g524",
+    "GHSA-9fm3-97px-rjf6",
+    "GHSA-9qxr-qj54-h672",
+    "GHSA-c76h-2ccp-4975",
+    "GHSA-cxrh-j4jr-qwg3",
+    "GHSA-g8m3-5g58-fq7m",
+    "GHSA-g9mf-h72j-4rw9",
+    "GHSA-m4v8-wqvr-p9f7",
+    "GHSA-m8rv-5g2x-5cg5",
+    "GHSA-p88m-4jfj-68fv",
+    "GHSA-qrxm-fqhp-jwvm",
+    "GHSA-r53p-7pc4-xj5r",
+    "GHSA-v3r7-h72x-cjcm",
+    "GHSA-v9p9-hfj2-hcw8",
+    "GHSA-vrm6-8vpv-qv8q",
+    "GHSA-vxpw-j846-p89q"
+   ],
+   "severity": "HIGH",
+   "inBundle": true
+  },
+  {
+   "origins": [
+    {
+     "file": ".github/workflows/top25-workflow.yml",
+     "line": 28
+    }
+   ],
+   "via": [],
+   "action": "dorny/paths-filter@v4.0.3",
+   "commit": "ceb8a2b8f2d89434be7ff52d3de7ec3738c5cc9d",
+   "package": "uuid",
+   "version": "8.3.2",
+   "advisories": [
+    "GHSA-w5hq-g745-h8pq"
+   ],
+   "severity": "MODERATE",
+   "inBundle": true
+  },
+  {
+   "origins": [
+    {
+     "file": ".github/workflows/top25-workflow.yml",
+     "line": 29
+    }
+   ],
+   "via": [],
+   "action": "pnpm/action-setup@v6.1.1",
+   "commit": "73e46992e05b19abd31f2f3c20e0e7370d762115",
+   "package": "@actions/glob",
+   "version": "0.5.0",
+   "advisories": [
+    "GHSA-2gwh-2hvc-7qgh"
+   ],
+   "severity": "MODERATE",
+   "inBundle": true
+  },
+  {
+   "origins": [
+    {
+     "file": ".github/workflows/top25-workflow.yml",
+     "line": 29
+    }
+   ],
+   "via": [],
+   "action": "pnpm/action-setup@v6.1.1",
+   "commit": "73e46992e05b19abd31f2f3c20e0e7370d762115",
+   "package": "@fastify/busboy",
+   "version": "2.1.1",
+   "advisories": [
+    "GHSA-gxm5-99cw-xjw9",
+    "GHSA-x8mw-p69m-v3mx"
+   ],
+   "severity": "HIGH",
+   "inBundle": true
+  },
+  {
+   "origins": [
+    {
+     "file": ".github/workflows/top25-workflow.yml",
+     "line": 29
+    }
+   ],
+   "via": [],
+   "action": "pnpm/action-setup@v6.1.1",
+   "commit": "73e46992e05b19abd31f2f3c20e0e7370d762115",
+   "package": "brace-expansion",
+   "version": "1.1.12",
+   "advisories": [
+    "GHSA-3jxr-9vmj-r5cp",
+    "GHSA-6j4f-fj2g-mc7p",
+    "GHSA-f886-m6hf-6m8v",
+    "GHSA-mh99-v99m-4gvg",
+    "GHSA-q2hr-2g5m-vwhr",
+    "GHSA-qhr7-859c-m2p7",
+    "GHSA-rgw5-rvv9-x895"
+   ],
+   "severity": "HIGH",
+   "inBundle": null
+  },
+  {
+   "origins": [
+    {
+     "file": ".github/workflows/top25-workflow.yml",
+     "line": 29
+    }
+   ],
+   "via": [],
+   "action": "pnpm/action-setup@v6.1.1",
+   "commit": "73e46992e05b19abd31f2f3c20e0e7370d762115",
+   "package": "fast-xml-parser",
+   "version": "5.2.5",
+   "advisories": [
+    "GHSA-37qj-frw5-hhjh",
+    "GHSA-474x-hrwr-fgx4",
+    "GHSA-7cfw-w2rf-f3jc",
+    "GHSA-8gc5-j5rx-235r",
+    "GHSA-fj3w-jwp8-x2g3",
+    "GHSA-gh4j-gqv2-49f6",
+    "GHSA-jmr7-xgp7-cmfj",
+    "GHSA-jp2q-39xq-3w4g",
+    "GHSA-m7jm-9gc2-mpf2"
+   ],
+   "severity": "CRITICAL",
+   "inBundle": false
+  },
+  {
+   "origins": [
+    {
+     "file": ".github/workflows/top25-workflow.yml",
+     "line": 29
+    }
+   ],
+   "via": [],
+   "action": "pnpm/action-setup@v6.1.1",
+   "commit": "73e46992e05b19abd31f2f3c20e0e7370d762115",
+   "package": "form-data",
+   "version": "2.5.5",
+   "advisories": [
+    "GHSA-hmw2-7cc7-3qxx"
+   ],
+   "severity": "HIGH",
+   "inBundle": false
+  },
+  {
+   "origins": [
+    {
+     "file": ".github/workflows/top25-workflow.yml",
+     "line": 29
+    }
+   ],
+   "via": [],
+   "action": "pnpm/action-setup@v6.1.1",
+   "commit": "73e46992e05b19abd31f2f3c20e0e7370d762115",
+   "package": "minimatch",
+   "version": "3.1.2",
+   "advisories": [
+    "GHSA-23c5-xmqv-rm74",
+    "GHSA-3ppc-4f35-3m26",
+    "GHSA-7r86-cg39-jmmj"
+   ],
+   "severity": "HIGH",
+   "inBundle": false
+  },
+  {
+   "origins": [
+    {
+     "file": ".github/workflows/top25-workflow.yml",
+     "line": 29
+    }
+   ],
+   "via": [],
+   "action": "pnpm/action-setup@v6.1.1",
+   "commit": "73e46992e05b19abd31f2f3c20e0e7370d762115",
+   "package": "semver",
+   "version": "6.3.1",
+   "advisories": [
+    "GHSA-rfgr-cjwv-66j6"
+   ],
+   "severity": "MODERATE",
+   "inBundle": false
+  },
+  {
+   "origins": [
+    {
+     "file": ".github/workflows/top25-workflow.yml",
+     "line": 29
+    }
+   ],
+   "via": [],
+   "action": "pnpm/action-setup@v6.1.1",
+   "commit": "73e46992e05b19abd31f2f3c20e0e7370d762115",
+   "package": "semver",
+   "version": "7.8.5",
+   "advisories": [
+    "GHSA-rfgr-cjwv-66j6"
+   ],
+   "severity": "MODERATE",
+   "inBundle": true
+  },
+  {
+   "origins": [
+    {
+     "file": ".github/workflows/top25-workflow.yml",
+     "line": 29
+    }
+   ],
+   "via": [],
+   "action": "pnpm/action-setup@v6.1.1",
+   "commit": "73e46992e05b19abd31f2f3c20e0e7370d762115",
+   "package": "undici",
+   "version": "5.29.0",
+   "advisories": [
+    "GHSA-2m5v-pch6-74hx",
+    "GHSA-2mjp-6q6p-2qxm",
+    "GHSA-35p6-xmwp-9g52",
+    "GHSA-4992-7rv2-5pvq",
+    "GHSA-8xcm-r25x-g524",
+    "GHSA-9fm3-97px-rjf6",
+    "GHSA-g8m3-5g58-fq7m",
+    "GHSA-g9mf-h72j-4rw9",
+    "GHSA-m8rv-5g2x-5cg5",
+    "GHSA-p88m-4jfj-68fv",
+    "GHSA-qrxm-fqhp-jwvm",
+    "GHSA-r53p-7pc4-xj5r",
+    "GHSA-v3r7-h72x-cjcm",
+    "GHSA-v9p9-hfj2-hcw8",
+    "GHSA-vrm6-8vpv-qv8q",
+    "GHSA-vxpw-j846-p89q"
+   ],
+   "severity": "HIGH",
+   "inBundle": true
+  },
+  {
+   "origins": [
+    {
+     "file": ".github/workflows/top25-workflow.yml",
+     "line": 29
+    }
+   ],
+   "via": [],
+   "action": "pnpm/action-setup@v6.1.1",
+   "commit": "73e46992e05b19abd31f2f3c20e0e7370d762115",
+   "package": "uuid",
+   "version": "8.3.2",
+   "advisories": [
+    "GHSA-w5hq-g745-h8pq"
+   ],
+   "severity": "MODERATE",
+   "inBundle": false
+  },
+  {
+   "origins": [
+    {
+     "file": ".github/workflows/top25-workflow.yml",
+     "line": 29
+    }
+   ],
+   "via": [],
+   "action": "pnpm/action-setup@v6.1.1",
+   "commit": "73e46992e05b19abd31f2f3c20e0e7370d762115",
+   "package": "yaml",
+   "version": "2.7.0",
+   "advisories": [
+    "GHSA-48c2-rrv3-qjmp"
+   ],
+   "severity": "MODERATE",
+   "inBundle": true
+  },
+  {
+   "origins": [
+    {
+     "file": ".github/workflows/top25-workflow.yml",
+     "line": 29
+    }
+   ],
+   "via": [],
+   "action": "pnpm/action-setup@v6.1.1",
+   "commit": "73e46992e05b19abd31f2f3c20e0e7370d762115",
+   "package": "zod",
+   "version": "3.24.1",
+   "advisories": [
+    "GHSA-mrhx-c7xc-m3w5"
+   ],
+   "severity": "HIGH",
+   "inBundle": true
+  },
+  {
+   "origins": [
+    {
+     "file": ".github/workflows/top25-workflow.yml",
+     "line": 25
+    }
+   ],
+   "via": [
+    "codecov/codecov-action@v7.2.0"
+   ],
+   "action": "actions/github-script@ed597411d8f924073f98dfc5c65a23a2325f34cd",
+   "commit": "ed597411d8f924073f98dfc5c65a23a2325f34cd",
+   "package": "@fastify/busboy",
+   "version": "2.0.0",
+   "advisories": [
+    "GHSA-gxm5-99cw-xjw9",
+    "GHSA-x8mw-p69m-v3mx"
+   ],
+   "severity": "HIGH",
+   "inBundle": true
+  },
+  {
+   "origins": [
+    {
+     "file": ".github/workflows/top25-workflow.yml",
+     "line": 25
+    }
+   ],
+   "via": [
+    "codecov/codecov-action@v7.2.0"
+   ],
+   "action": "actions/github-script@ed597411d8f924073f98dfc5c65a23a2325f34cd",
+   "commit": "ed597411d8f924073f98dfc5c65a23a2325f34cd",
+   "package": "@octokit/plugin-paginate-rest",
+   "version": "9.0.0",
+   "advisories": [
+    "GHSA-h5c3-5r3r-rr8q"
+   ],
+   "severity": "MODERATE",
+   "inBundle": true
+  },
+  {
+   "origins": [
+    {
+     "file": ".github/workflows/top25-workflow.yml",
+     "line": 25
+    }
+   ],
+   "via": [
+    "codecov/codecov-action@v7.2.0"
+   ],
+   "action": "actions/github-script@ed597411d8f924073f98dfc5c65a23a2325f34cd",
+   "commit": "ed597411d8f924073f98dfc5c65a23a2325f34cd",
+   "package": "@octokit/request",
+   "version": "8.1.1",
+   "advisories": [
+    "GHSA-rmvr-2pp2-xj38"
+   ],
+   "severity": "MODERATE",
+   "inBundle": true
+  },
+  {
+   "origins": [
+    {
+     "file": ".github/workflows/top25-workflow.yml",
+     "line": 25
+    }
+   ],
+   "via": [
+    "codecov/codecov-action@v7.2.0"
+   ],
+   "action": "actions/github-script@ed597411d8f924073f98dfc5c65a23a2325f34cd",
+   "commit": "ed597411d8f924073f98dfc5c65a23a2325f34cd",
+   "package": "@octokit/request-error",
+   "version": "5.0.0",
+   "advisories": [
+    "GHSA-xx4v-prfh-6cgc"
+   ],
+   "severity": "MODERATE",
+   "inBundle": true
+  },
+  {
+   "origins": [
+    {
+     "file": ".github/workflows/top25-workflow.yml",
+     "line": 25
+    }
+   ],
+   "via": [
+    "codecov/codecov-action@v7.2.0"
+   ],
+   "action": "actions/github-script@ed597411d8f924073f98dfc5c65a23a2325f34cd",
+   "commit": "ed597411d8f924073f98dfc5c65a23a2325f34cd",
+   "package": "brace-expansion",
+   "version": "1.1.11",
+   "advisories": [
+    "GHSA-3jxr-9vmj-r5cp",
+    "GHSA-6j4f-fj2g-mc7p",
+    "GHSA-f886-m6hf-6m8v",
+    "GHSA-mh99-v99m-4gvg",
+    "GHSA-q2hr-2g5m-vwhr",
+    "GHSA-qhr7-859c-m2p7",
+    "GHSA-rgw5-rvv9-x895",
+    "GHSA-v6h2-p8h4-qcjw"
+   ],
+   "severity": "HIGH",
+   "inBundle": null
+  },
+  {
+   "origins": [
+    {
+     "file": ".github/workflows/top25-workflow.yml",
+     "line": 25
+    }
+   ],
+   "via": [
+    "codecov/codecov-action@v7.2.0"
+   ],
+   "action": "actions/github-script@ed597411d8f924073f98dfc5c65a23a2325f34cd",
+   "commit": "ed597411d8f924073f98dfc5c65a23a2325f34cd",
+   "package": "minimatch",
+   "version": "3.1.2",
+   "advisories": [
+    "GHSA-23c5-xmqv-rm74",
+    "GHSA-3ppc-4f35-3m26",
+    "GHSA-7r86-cg39-jmmj"
+   ],
+   "severity": "HIGH",
+   "inBundle": true
+  },
+  {
+   "origins": [
+    {
+     "file": ".github/workflows/top25-workflow.yml",
+     "line": 25
+    }
+   ],
+   "via": [
+    "codecov/codecov-action@v7.2.0"
+   ],
+   "action": "actions/github-script@ed597411d8f924073f98dfc5c65a23a2325f34cd",
+   "commit": "ed597411d8f924073f98dfc5c65a23a2325f34cd",
+   "package": "undici",
+   "version": "5.28.5",
+   "advisories": [
+    "GHSA-2m5v-pch6-74hx",
+    "GHSA-2mjp-6q6p-2qxm",
+    "GHSA-35p6-xmwp-9g52",
+    "GHSA-4992-7rv2-5pvq",
+    "GHSA-8xcm-r25x-g524",
+    "GHSA-9fm3-97px-rjf6",
+    "GHSA-cxrh-j4jr-qwg3",
+    "GHSA-g8m3-5g58-fq7m",
+    "GHSA-g9mf-h72j-4rw9",
+    "GHSA-m8rv-5g2x-5cg5",
+    "GHSA-p88m-4jfj-68fv",
+    "GHSA-qrxm-fqhp-jwvm",
+    "GHSA-r53p-7pc4-xj5r",
+    "GHSA-v3r7-h72x-cjcm",
+    "GHSA-v9p9-hfj2-hcw8",
+    "GHSA-vrm6-8vpv-qv8q",
+    "GHSA-vxpw-j846-p89q"
+   ],
+   "severity": "HIGH",
+   "inBundle": true
+  },
+  {
+   "origins": [
+    {
+     "file": ".github/workflows/top25-workflow.yml",
+     "line": 25
+    }
+   ],
+   "via": [
+    "codecov/codecov-action@v7.2.0"
+   ],
+   "action": "actions/github-script@ed597411d8f924073f98dfc5c65a23a2325f34cd",
+   "commit": "ed597411d8f924073f98dfc5c65a23a2325f34cd",
+   "package": "uuid",
+   "version": "8.3.2",
+   "advisories": [
+    "GHSA-w5hq-g745-h8pq"
+   ],
+   "severity": "MODERATE",
+   "inBundle": true
+  }
+ ],
+ "warnings": [],
+ "unchecked": [],
+ "incomplete": false
+}
