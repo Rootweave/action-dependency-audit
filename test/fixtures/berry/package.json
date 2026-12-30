@@ -1,0 +1,15 @@
+{
+  "name": "root",
+  "version": "1.0.0",
+  "private": true,
+  "packageManager": "yarn@4.19.0",
+  "dependencies": {
+    "debug": "^4.3.0",
+    "is-number": "patch:is-number@npm%3A7.0.0#~/.yarn/patches/is-number.patch",
+    "local-lib": "file:./local-lib",
+    "ms": "^2.1.0"
+  },
+  "resolutions": {
+    "ms": "2.1.2"
+  }
+}

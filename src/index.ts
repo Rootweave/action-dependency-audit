@@ -315,9 +315,25 @@ export async function auditWorkflows (workflows: Array<string | { path: string, 
       if (yarnText !== null) {
         lockfile = `${base}yarn.lock`
         // The action's own package.json (a workspace), else the lockfile's directory's.
-        const pj = (dir !== '' && base === '' ? await tryGet(`${dir}package.json`) : null) ?? await tryGet(`${base}package.json`)
-        locked = pj === null ? null : yarnProductionDependencies(yarnText, pj, unresolved)
-        if (pj === null) note = `${lockfile} without a package.json: dependency versions unknown`
+        const own = dir !== '' && base === '' ? await tryGet(`${dir}package.json`) : null
+        const rootPj = await tryGet(`${base}package.json`)
+        const pj = own ?? rootPj
+        if (pj === null) { note = `${lockfile} without a package.json: dependency versions unknown`; break }
+        // Workspace packages are followed through their package.json, read as the closure reaches them.
+        const workspaces = new Map<string, string | null>()
+        const yarnUnresolved: string[] = []
+        for (let round = 0; round < 20; round++) {
+          const need: string[] = []
+          yarnUnresolved.length = 0
+          locked = yarnProductionDependencies(yarnText, pj, yarnUnresolved, { rootPackageJson: rootPj, workspaces, needWorkspaces: need })
+          if (locked === null || need.length === 0) break
+          for (const w of need) workspaces.set(w, await tryGet(`${base}${w === '.' ? '' : `${w}/`}package.json`))
+        }
+        // yarn v1 does not write workspace packages into yarn.lock: with workspaces, what it does not resolve is
+        // (most likely) one of them, whose dependencies are then not checked.
+        if (yarnUnresolved.length > 0 && !yarnText.includes('__metadata:') && /"workspaces"\s*:/.test(rootPj ?? '')) {
+          skip(label, `yarn v1 workspace packages are not in yarn.lock; their dependencies are not checked (${yarnUnresolved.slice(0, 3).join(', ')}${yarnUnresolved.length > 3 ? ', ...' : ''})`)
+        } else unresolved.push(...yarnUnresolved)
         break
       }
       if (transient) break

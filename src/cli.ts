@@ -38,16 +38,17 @@ const boundedFetch: Fetcher = async (url, init) => {
 }
 
 async function main (argv: string[]): Promise<number> {
-  const json = argv.includes('--json')
-  const sarif = argv.includes('--sarif')
-  const confirm = argv.includes('--confirm')
-  const strict = argv.includes('--strict')
-  const usage = 'usage: action-dependency-audit [DIR] [--json | --sarif] [--confirm] [--strict] [--no-cache]   (DIR: a repository; default: the current directory)'
-  const flags = ['--json', '--sarif', '--no-cache', '--confirm', '--strict']
-  if (argv.some((a) => a === '-h' || a === '--help')) { console.log(usage); return 0 }
   // "--" ends the options (a DIR that starts with "-").
   const dashes = argv.indexOf('--')
   const opts = dashes >= 0 ? argv.slice(0, dashes) : argv
+  const json = opts.includes('--json')
+  const sarif = opts.includes('--sarif')
+  const confirm = opts.includes('--confirm')
+  const strict = opts.includes('--strict')
+  const noCache = opts.includes('--no-cache')
+  const usage = 'usage: action-dependency-audit [DIR] [--json | --sarif] [--confirm] [--strict] [--no-cache]   (DIR: a repository; default: the current directory)'
+  const flags = ['--json', '--sarif', '--no-cache', '--confirm', '--strict']
+  if (opts.some((a) => a === '-h' || a === '--help')) { console.log(usage); return 0 }
   const unknown = opts.find((a) => a.startsWith('-') && !flags.includes(a))
   if (unknown !== undefined) { console.error(`action-dependency-audit: unknown option ${unknown}\n${usage}`); return 2 }
   const args = [...opts.filter((a) => !flags.includes(a)), ...(dashes >= 0 ? argv.slice(dashes + 1) : [])]
@@ -63,30 +64,32 @@ async function main (argv: string[]): Promise<number> {
   const token = process.env.GITHUB_TOKEN ?? process.env.GH_TOKEN
   // Files at commits are cached for good, ref lookups for an hour (XDG_CACHE_HOME or ~/.cache).
   const cacheDir = join(process.env.XDG_CACHE_HOME ?? join(homedir(), '.cache'), 'action-dependency-audit')
-  const fetcher = argv.includes('--no-cache') ? boundedFetch : cachedFetcher(boundedFetch, cacheDir)
+  const fetcher = noCache ? boundedFetch : cachedFetcher(boundedFetch, cacheDir)
   const root = args[0] ?? '.'
   // The repository's own actions (uses: ./path) are read from DIR: their uses: are checked as if in a workflow.
   const inputs = files.map((f) => ({ path: relative(root, f), text: readFileSync(f, 'utf8') }))
   const localSeen = new Set<string>()
-  const missingLocal: string[] = []
-  for (let i = 0; i < inputs.length && i < 500; i++) {
+  const missingLocal: Array<[string, string]> = []
+  for (let i = 0; i < inputs.length; i++) {
     for (const u of usesIn((inputs[i] as { text: string }).text)) {
       // ./path, and $/path (the repository at the running commit: here, the checkout).
-      if (!(u.startsWith('./') || u.startsWith('$/')) || u.split('/').includes('..') || localSeen.has(u)) continue
+      if (!(u.startsWith('./') || u.startsWith('$/')) || localSeen.has(u)) continue
       localSeen.add(u)
+      if (u.split('/').includes('..')) { missingLocal.push([u, 'a path with "..": not checked']); continue }
+      if (inputs.length >= 1000) { missingLocal.push([u, 'more than 1000 workflow and local action files: not checked']); continue }
       const local = u.startsWith('$/') ? `./${u.slice(2)}` : u
       // A reusable workflow of the repository (its uses: are checked like the workflows'), or an action directory.
       const candidates = /\.ya?ml$/.test(local) ? [join(root, local)] : ['action.yml', 'action.yaml'].map((n) => join(root, local, n))
       const found = candidates.find((p) => { try { return statSync(p).isFile() } catch { return false } })
-      if (found === undefined) { missingLocal.push(u); continue }
+      if (found === undefined) { missingLocal.push([u, `not found in ${root}: not checked`]); continue }
       if (inputs.some((x) => x.path === relative(root, found))) continue
       inputs.push({ path: relative(root, found), text: readFileSync(found, 'utf8') })
     }
   }
   const result = await auditWorkflows(inputs, {
-    token, fetch: fetcher, ...(confirm ? { confirm: cachedBytes(argv.includes('--no-cache') ? null : join(cacheDir, 'tarballs')) } : {})
+    token, fetch: fetcher, ...(confirm ? { confirm: cachedBytes(noCache ? null : join(cacheDir, 'tarballs')) } : {})
   })
-  for (const u of missingLocal) result.unchecked.push({ action: u, reason: `not found in ${root}: not checked` })
+  for (const [u, reason] of missingLocal) result.unchecked.push({ action: u, reason })
   for (const w of result.warnings) console.error(`warning: ${w}`)
   if (sarif) {
     let version = '0.0.0'

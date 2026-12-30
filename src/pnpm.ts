@@ -58,7 +58,8 @@ export function pnpmProductionDependencies (text: string, importer = '.', unreso
   for (const line of lines) {
     if (/^\S/.test(line)) { section = line.replace(/:.*/, ''); inImporter = false; snapKey = null; continue }
     if (section === 'importers') {
-      const imp = /^ {2}(\S.*):\s*$/.exec(line)
+      // "  packages/a:" or, without dependencies, "  .: {}".
+      const imp = /^ {2}(\S.*?):(?:\s*\{\})?\s*$/.exec(line)
       if (imp !== null) { current = []; importers.set(unq(imp[1] as string), current); inImporter = true; depBlock = false; continue }
       if (!inImporter) continue
       const blk = /^ {4}(\w+):\s*$/.exec(line)
@@ -87,9 +88,11 @@ export function pnpmProductionDependencies (text: string, importer = '.', unreso
   while (stack.length > 0) {
     const [name, version, from] = stack.pop() as [string, string, string | null]
     if (version.startsWith('link:')) {
-      // A workspace package (from an importer): its own dependencies are followed.
+      // A workspace package (from an importer): its own dependencies are followed. (From a package's snapshot the
+      // directory is unknown.)
       const target = from === null ? null : joinPath(from, version.slice('link:'.length))
-      if (target !== null && !followed.has(target)) {
+      if (target === null) { unresolved?.push(`${name}@${version}`); continue }
+      if (!followed.has(target)) {
         followed.add(target)
         const deps = importers.get(target)
         if (deps === undefined) unresolved?.push(`${name}@${version}`)
@@ -97,7 +100,16 @@ export function pnpmProductionDependencies (text: string, importer = '.', unreso
       }
       continue
     }
-    if (version.startsWith('file:')) continue
+    if (version.startsWith('file:')) {
+      // A local directory or tarball (snapshot "name@file:path"): not an npm package, its dependencies are.
+      const key = `${name}@${version}`
+      if (seen.has(key)) continue
+      seen.add(key)
+      const next = graph.get(key)
+      if (next === undefined) { unresolved?.push(key); continue }
+      stack.push(...next.map(([n, v]): [string, string, string | null] => [n, v, null]))
+      continue
+    }
     // An alias: "foo: lodash@4.17.15" is lodash 4.17.15 (its snapshot is keyed by the real name). The name part has
     // no "(": "2.6.7(encoding@0.1.13)" is a version with a peer suffix, not an alias.
     const alias = /^((?:@[^@/(]+\/)?[^@(]+)@(\d.*)$/.exec(version)

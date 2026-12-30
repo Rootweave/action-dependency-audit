@@ -36,12 +36,15 @@ runs:
         set -u
         flags="--sarif"
         if [ "$AUDIT_CONFIRM" = "true" ]; then flags="$flags --confirm"; fi
-        out="$(realpath -m -- "$AUDIT_SARIF")"
-        cd -- "$AUDIT_PATH"
+        # Absolute paths, and npx run from the runner's temporary directory: not from the audited checkout, whose
+        # .npmrc or node_modules (from a pull request) must not choose what npx runs.
+        case "$AUDIT_SARIF" in /*) out="$AUDIT_SARIF" ;; *) out="$PWD/$AUDIT_SARIF" ;; esac
+        case "$AUDIT_PATH" in /*) dir="$AUDIT_PATH" ;; *) dir="$PWD/$AUDIT_PATH" ;; esac
+        cd -- "${RUNNER_TEMP:-/tmp}"
         # 0: clean; 1: findings (reported through the SARIF file); 2: incomplete; anything else (npx or Node failed):
         # an error too. The step fails unless the SARIF file was written and parses.
         set +e
-        npx --yes "@rootweave/action-dependency-audit@$AUDIT_VERSION" $flags > "$out"
+        npx --yes "@rootweave/action-dependency-audit@$AUDIT_VERSION" $flags -- "$dir" > "$out"
         status=$?
         set -e
         if [ "$status" -ne 0 ] && [ "$status" -ne 1 ]; then echo "::error::action-dependency-audit failed or could not check everything (exit status $status; see the log)"; exit 2; fi

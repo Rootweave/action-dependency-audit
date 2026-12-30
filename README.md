@@ -1,6 +1,9 @@
 # action-dependency-audit
 
-**Not released yet.** Work in progress; nothing is published on npm.
+Version 0.1.0, the first release: the command-line interface, the JSON
+output and the action's inputs may still change. The first version of an
+npm package under the `@rootweave` scope is published after a one-time
+approval; until it is on npm, run it from a checkout (below).
 
 JavaScript GitHub Actions commit a bundled `dist/index.js` that contains their
 npm dependencies. Your workflows run that code with access to your
@@ -23,12 +26,14 @@ semver 7.8.4, both in the bundle), `actions/github-script` v9.0.0,
 `actions/upload-artifact` v7.0.2, `actions/cache` v6.1.0, the Docker actions,
 `google-github-actions/auth` v3.1.0 and `pnpm/action-setup` v6.1.1.
 
-## Usage (on `main`)
+## Usage
 
 ```
-npm ci && npm run build
-GITHUB_TOKEN=... node dist/cli.js [DIR] [--json | --sarif] [--confirm] [--no-cache]
+GITHUB_TOKEN=... npx @rootweave/action-dependency-audit [DIR] [--json | --sarif] [--confirm] [--strict] [--no-cache]
 ```
+
+From a checkout: `npm ci && npm run build`, then `node dist/cli.js` with the
+same arguments. Node.js 22 or later; no runtime dependencies.
 
 DIR defaults to the current directory; its `.github/workflows/*.yml` are read.
 The token is optional (GitHub's API allows 60 unauthenticated requests an
@@ -94,6 +99,10 @@ with an OSV record, not a demonstrated exploit in the action.
   some have a `package.json` but no lockfile, or only Bun's binary
   `bun.lockb`. They are listed as not checked; the dependency versions in
   them are unknown.
+- yarn v1 does not write workspace packages into `yarn.lock`: an action that
+  depends on a sibling workspace package is listed as not checked for that
+  package's dependencies (yarn Berry, pnpm, bun and npm workspaces are
+  followed).
 - Docker actions are listed, but their images are not checked.
 - `uses:` is read line by line (block and flow style); a `uses:` line inside
   a `run:` script would be taken as one. YAML anchors and multi-line values
@@ -109,8 +118,9 @@ with an OSV record, not a demonstrated exploit in the action.
   version of it.
 - Private actions and actions on GitHub Enterprise Server are not read.
 
-As a GitHub Action (once the npm package is released; inputs are passed as
-environment variables, not into the script):
+As a GitHub Action (it runs the npm package with `npx`, at the version given
+by its `version` input; inputs are passed as environment variables, not into
+the script):
 
 ```yaml
 permissions:

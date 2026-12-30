@@ -1,8 +1,7 @@
 {
   "name": "@rootweave/action-dependency-audit",
-  "version": "0.0.0",
-  "private": true,
-  "description": "Audit the npm dependencies bundled into the GitHub Actions your workflows use (not released yet)",
+  "version": "0.1.0",
+  "description": "Audit the npm dependencies bundled into the GitHub Actions your workflows use: OSV advisories, SARIF for code scanning",
   "keywords": [
     "github-actions",
     "workflow",

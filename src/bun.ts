@@ -43,7 +43,7 @@ function segments (key: string): string[] {
  */
 export function bunProductionDependencies (text: string, workspace = '', unresolved?: string[]): Array<{ name: string, version: string }> | null {
   type Deps = Record<string, string>
-  let lock: { workspaces?: Record<string, { dependencies?: Deps, optionalDependencies?: Deps, peerDependencies?: Deps }>, packages?: Record<string, unknown> }
+  let lock: { workspaces?: Record<string, { name?: unknown, dependencies?: Deps, optionalDependencies?: Deps, peerDependencies?: Deps }>, packages?: Record<string, unknown> }
   try { lock = JSON.parse(relaxed(text)) } catch { return null }
   const workspaces = lock?.workspaces
   const packages = lock?.packages
@@ -61,7 +61,9 @@ export function bunProductionDependencies (text: string, workspace = '', unresol
     if (typeof ws !== 'object' || ws === null) { unresolved?.push(`workspace:${path}`); return }
     for (const [field, optional] of [['peerDependencies', true], ['optionalDependencies', true], ['dependencies', false]] as const) {
       const deps = ws[field]
-      if (typeof deps === 'object' && deps !== null) for (const d of Object.keys(deps)) stack.push([d, '', optional])
+      // A workspace's own versions of a package are keyed "<workspace name>/<package>" (looked up first).
+      const scope = path !== '' && typeof ws.name === 'string' ? ws.name : ''
+      if (typeof deps === 'object' && deps !== null) for (const d of Object.keys(deps)) stack.push([d, scope, optional])
     }
   }
   pushWorkspace(workspace)

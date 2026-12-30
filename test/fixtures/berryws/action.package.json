@@ -1,0 +1,8 @@
+{
+  "name": "@org/action",
+  "version": "1.0.0",
+  "dependencies": {
+    "@org/shared": "workspace:^",
+    "debug": "^4.3.0"
+  }
+}
