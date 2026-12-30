@@ -433,7 +433,7 @@ async function confirmFindings (result: AuditResult, bundles: Map<string, string
     if (!lits.has(key)) {
       let found: Set<string> | null = null
       try {
-        const meta = await fetcher(`https://registry.npmjs.org/${f.package.replace('/', '%2F')}/${encodeURIComponent(f.version)}`)
+        const meta = await fetcher(`https://registry.npmjs.org/${encodeURIComponent(f.package)}/${encodeURIComponent(f.version)}`)
         if (meta.status !== 200) result.warnings.push(`${key}: npm metadata not read (HTTP ${meta.status}): presence not checked`)
         const tarball = meta.status === 200 ? (JSON.parse(await meta.text()) as { dist?: { tarball?: unknown } }).dist?.tarball : undefined
         const tgz = typeof tarball === 'string' && tarball.startsWith('https://registry.npmjs.org/') ? await bytes(tarball) : null
