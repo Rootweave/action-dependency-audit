@@ -16,7 +16,7 @@ inputs:
     default: "false"
   version:
     description: The npm version of @rootweave/action-dependency-audit to run
-    default: "0.1.0"
+    default: "0.1.1"
 outputs:
   sarif:
     description: The SARIF file's path

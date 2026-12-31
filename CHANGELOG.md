@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.1.1 (2026-12-31)
 
 - yarn.lock: dependency lines parsed with a linear pattern (code scanning js/polynomial-redos on long lines).
 - `--confirm`: the package name from a lockfile is fully encoded in the registry URL.

@@ -1,6 +1,6 @@
 # action-dependency-audit
 
-Version 0.1.0, the first release: the command-line interface, the JSON
+Version 0.1.1 (the first release was 0.1.0): the command-line interface, the JSON
 output and the action's inputs may still change.
 
 JavaScript GitHub Actions commit a bundled `dist/index.js` that contains their
