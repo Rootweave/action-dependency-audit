@@ -1,9 +1,7 @@
 # action-dependency-audit
 
 Version 0.1.0, the first release: the command-line interface, the JSON
-output and the action's inputs may still change. The first version of an
-npm package under the `@rootweave` scope is published after a one-time
-approval; until it is on npm, run it from a checkout (below).
+output and the action's inputs may still change.
 
 JavaScript GitHub Actions commit a bundled `dist/index.js` that contains their
 npm dependencies. Your workflows run that code with access to your
